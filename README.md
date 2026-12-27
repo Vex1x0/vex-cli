@@ -304,7 +304,8 @@ Tests also run automatically on every push via GitHub Actions
 ```
 Vex CLI Alpha
 Built by curiosity, powered by AI.
-Created by Alief, 18, passionate in IT field.
-Ac 2026 Alief | GitHub: Vex1x0/vex-cli
+Created by Vex1x0, 18, passionate in IT field.
+Ac 2026 Vex1x0
+| GitHub: Vex1x0/vex-cli
 Alpha version. Expect bugs.
 ```
