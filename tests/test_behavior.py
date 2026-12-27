@@ -1,4 +1,4 @@
-"""EXPOSURE.md behavior: parse, defaults, toggles, state labels, Ctrl+P search."""
+"""VEX_CLI.md behavior: parse, defaults, toggles, state labels, Ctrl+P search."""
 import os
 import sys
 import tempfile

@@ -11,10 +11,10 @@ from helpers import isolated_memory  # noqa: E402
 
 async def app_test(folder, image):
     from core import load_config, model_select
-    from ui.app import ExposureApp
+    from ui.app import VexApp
     from ui.session_screen import SessionScreen
 
-    app = ExposureApp(load_config(), folder)
+    app = VexApp(load_config(), folder)
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.pause()
         app.push_screen(SessionScreen())

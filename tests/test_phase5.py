@@ -13,12 +13,12 @@ async def run():
     from textual.widgets import Static
 
     from core import load_config
-    from ui.app import ExposureApp
+    from ui.app import VexApp
     from ui.session_screen import SessionScreen
 
     with tempfile.TemporaryDirectory() as folder:
         isolated_memory(folder)
-        app = ExposureApp(load_config(), folder)
+        app = VexApp(load_config(), folder)
         async with app.run_test(size=(120, 40)) as pilot:
             await pilot.pause()
             app.push_screen(SessionScreen())

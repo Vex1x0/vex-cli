@@ -1,4 +1,4 @@
-﻿"""Standalone splash animation for Exposure Code (frontend only).
+"""Standalone splash animation for Vex CLI (frontend only).
 
 Run:  python splash.py
 Any key skips. The animation lasts at most 2 seconds, then clears the screen.
@@ -15,10 +15,10 @@ LOGO_FILE = os.path.join(ROOT, "assets", "logo.txt")
 
 FALLBACK = "VEX CLI"
 SUBTITLE = "Your friendly AI coding assistant"
-BYLINE = "Exposure Code by Vex"
+BYLINE = "Vex CLI Alpha by Alief"
 SPINNER = ("⠋", "⠙", "⠹", "⠸")
 
-DURATION = 2.0            # hard cap, including hold time
+DURATION = 2.8            # hard cap, including hold time
 REVEAL_DURATION = 0.9     # reveal logo lines/content
 FADE_START = 0.7          # subtitle starts fading in
 FADE_DURATION = 0.5
@@ -26,12 +26,15 @@ SPINNER_STEP = 0.15       # seconds per braille frame
 FRAME_INTERVAL = 0.05     # ~20 fps
 COMPACT_HOLD = 0.6
 
-# Tokyo Night default (used before UI; can be overridden by theme colors).
+# Vex Graphite default (used before UI; can be overridden by theme colors).
 THEME_COLORS = {
+    "vex graphite": {"start": (180, 161, 255), "end": (214, 204, 255),
+                     "subtitle": (139, 137, 146), "spinner": (180, 161, 255),
+                     "byline": (110, 108, 118)},
     "tokyo night": {"start": (122, 162, 247), "end": (187, 154, 247),
                     "subtitle": (154, 165, 206), "spinner": (122, 162, 247),
                     "byline": (122, 136, 180)},
-    "exposure": {"start": (255, 212, 0), "end": (255, 240, 120),
+    "vex classic": {"start": (255, 212, 0), "end": (255, 240, 120),
                  "subtitle": (180, 180, 180), "spinner": (255, 212, 0),
                  "byline": (140, 140, 140)},
     "hacker": {"start": (0, 255, 102), "end": (120, 255, 170),
@@ -78,7 +81,15 @@ THEME_COLORS = {
               "byline": (140, 90, 70)},
 }
 
-DEFAULT_THEME = "tokyo night"
+DEFAULT_THEME = "vex graphite"
+# Same backgrounds as the UI themes.
+THEME_BG = {
+    "vex graphite": "0e0e10", "tokyo night": "1a1b26", "vex classic": "0a0a0a",
+    "hacker": "050505", "cyber": "0d0618", "ocean": "04121f", "blood": "120505",
+    "sakura pink": "140812", "matrix": "021004", "sunset": "1a0b05",
+    "midnight": "05080f", "forest": "07120b", "mono": "0b0b0b",
+    "amber crt": "120c02", "vaporwave": "120a1e", "ice": "061018", "ember": "140804",
+}
 BACKGROUND = (10, 10, 10)
 
 # VEX side stays neutral grey regardless of theme (CLI follows theme).
@@ -104,12 +115,16 @@ def _rgb_code(rgb):
 
 
 def _paint(text, rgb):
-    return _rgb_code(rgb) + text + RESET
+    return _rgb_code(rgb) + text + "\x1b[39m"  # keep the theme background
 
 
 def _theme_colors(theme_name=None):
     name = str(theme_name or DEFAULT_THEME).strip().lower()
-    return THEME_COLORS.get(name, THEME_COLORS[DEFAULT_THEME])
+    if name not in THEME_COLORS:
+        name = DEFAULT_THEME
+    hexcode = THEME_BG[name]
+    bg = tuple(int(hexcode[i:i + 2], 16) for i in (0, 2, 4))
+    return dict(THEME_COLORS[name], bg=bg)
 
 
 def load_logo(width=80, path=LOGO_FILE):
@@ -187,27 +202,55 @@ def _paint_logo_line(line, line_index, total_lines, colors, split=None):
     return "".join(out)
 
 
-def _visible_logo(lines, elapsed, total_duration=REVEAL_DURATION):
-    """Reveal logo line-by-line with a small shimmer tail."""
-    if not lines:
-        return []
-    n = len(lines)
-    # reveal by lines
-    progress = min(1.0, max(0.0, elapsed / max(0.01, total_duration)))
-    visible_count = min(n, int(progress * n) + 1)
+def _letter_spans(lines):
+    """Column ranges of each letter (split at fully blank columns)."""
+    spans, start = [], None
+    for col in range(_logo_width(lines) + 1):
+        used = any(col < len(line) and line[col] != " " for line in lines)
+        if used and start is None:
+            start = col
+        elif not used and start is not None:
+            spans.append((start, col))
+            start = None
+    return spans
+
+
+def _logo_rows(lines, elapsed, colors, split):
+    """Letters fade in one by one, then a slanted shine slides across."""
+    bg = colors.get("bg", BACKGROUND)
+    spans = _letter_spans(lines)
+    width = _logo_width(lines)
+    shine = (elapsed - 1.2) / 0.8 * (width + 16) - 8
+    rows = []
+    for row, line in enumerate(lines):
+        cells = [(" ", None)] * width
+        for index, (left, right) in enumerate(spans):
+            age = elapsed - index * 0.17
+            if age < 0:
+                continue
+            alpha = min(1.0, 0.2 + age / 0.3)
+            for col in range(left, min(right, len(line))):
+                if line[col] == " ":
+                    continue
+                if split is not None and col < split:
+                    base = VEX_START
+                else:
+                    base = _mix(colors["start"], colors["end"], col / width)
+                glow = max(0.0, 1 - abs(col + row * 1.5 - shine) / 5)
+                base = _mix(base, (255, 255, 255), glow)
+                cells[col] = (line[col], _mix(bg, base, alpha))
+        rows.append(cells)
+    return rows
+
+
+def _cells_text(cells, flip=None, bg=BACKGROUND, strength=1.0):
     out = []
-    for i in range(visible_count):
-        line = lines[i]
-        # for the currently revealing line, show a character shimmer reveal
-        if i == visible_count - 1 and visible_count < n:
-            # partial reveal for current line
-            line_progress = (progress * n) - i
-            chars = max(1, int(line_progress * max(1, len(line))))
-            shown = line[:chars]
-            # add faint tail marker by leaving rest as spaces (preserves width)
-            line = shown + (" " * (len(line) - len(shown)))
-        out.append(line)
-    return out
+    for ch, rgb in cells:
+        if rgb is None:
+            out.append(" ")
+            continue
+        out.append(_paint(ch.translate(flip) if flip else ch, _mix(bg, rgb, strength)))
+    return "".join(out)
 
 
 def _fade_text(text, elapsed, start, duration, rgb):
@@ -227,12 +270,14 @@ def render_frame(elapsed, width, height, *, logo_lines=None, colors=None,
     """Build one complete centered frame as a single ANSI string."""
     colors = colors or _theme_colors(DEFAULT_THEME)
     logo_lines = logo_lines or [FALLBACK]
-    out = [HOME + CLEAR if clear else HOME + ERASE_DOWN]
+    bg = colors.get("bg", BACKGROUND)
+    out = [f"\x1b[48;2;{bg[0]};{bg[1]};{bg[2]}m",
+           HOME + CLEAR if clear else HOME + ERASE_DOWN]
     logo_w = _logo_width(logo_lines)
     split = logo_split(logo_lines)
 
     if compact:
-        line = logo_lines[0] if logo_lines else FALLBACK
+        line = logo_lines[0]
         left = max(0, (width - len(line)) // 2)
         row = max(1, (height - 1) // 2 + 1)
         out.append(f"\x1b[{row};1H" + " " * left + _paint_logo_line(
@@ -240,31 +285,39 @@ def render_frame(elapsed, width, height, *, logo_lines=None, colors=None,
         out.append(RESET)
         return "".join(out)
 
-    visible = _visible_logo(logo_lines, elapsed)
-    block_h = len(logo_lines) + 3  # logo + subtitle + byline/spinner area
-    top = max(1, (height - block_h) // 2 + 1)
-    for i, line in enumerate(visible):
-        # pad to logo width so old chars don't linger when revealing
-        padded = line + (" " * (logo_w - len(line)))
-        left = max(0, (width - logo_w) // 2)
-        out.append(f"\x1b[{top + i};1H" + " " * left +
-                   _paint_logo_line(padded, i, len(logo_lines), colors, split=split))
+    def put(row, text, length):
+        left = max(0, (width - length) // 2)
+        out.append(f"\x1b[{row};1H" + " " * left + text)
+
+    top = max(1, (height - (len(logo_lines) + 3)) // 2 + 1)
+    rows = _logo_rows(logo_lines, elapsed, colors, split)
+    for i, cells in enumerate(rows):
+        put(top + i, _cells_text(cells), logo_w)
 
     row = top + len(logo_lines)
-    subtitle = _fade_text(SUBTITLE, elapsed, FADE_START, FADE_DURATION,
-                          colors["subtitle"])
-    if subtitle:
-        left = max(0, (width - len(SUBTITLE)) // 2)
-        out.append(f"\x1b[{row};1H" + " " * left + subtitle)
+    if height >= row + 5:  # mirror reflection, only when there is room
+        flip = str.maketrans("▀▄", "▄▀")
+        for i, strength in enumerate((0.3, 0.14)):
+            put(row + i, _cells_text(rows[-1 - i], flip, bg, strength), logo_w)
+        row += 2
 
-    byline = _fade_text(BYLINE, elapsed, FADE_START + 0.15, FADE_DURATION,
-                        colors.get("byline", colors["subtitle"]))
+    typed = int(max(0.0, elapsed - 0.7) / 0.4 * len(SUBTITLE))
+    if typed:
+        shown = SUBTITLE[:typed]
+        put(row, _paint(shown, colors["subtitle"]), len(SUBTITLE))
+
+    byline = _fade_text(BYLINE, elapsed, 0.85, 0.3, colors.get("byline", colors["subtitle"]))
     if byline:
-        left = max(0, (width - len(BYLINE)) // 2)
-        out.append(f"\x1b[{row + 1};1H" + " " * left + byline)
+        put(row + 1, byline, len(BYLINE))
 
-    out.append(f"\x1b[{row + 2};1H" + " " * max(0, width // 2) +
-               _spinner_frame(elapsed, colors["spinner"]))
+    progress = min(1.0, max(0.0, (elapsed - 1.2) / 1.3))
+    filled = int(progress * 28)
+    status = ("loading tools" if progress < 0.5 else
+              "connecting models" if progress < 1 else "ready")
+    bar = (_paint("━" * filled, colors["spinner"]) +
+           _paint("━" * (28 - filled), _mix(bg, (255, 255, 255), 0.12)))
+    put(row + 2, _spinner_frame(elapsed, colors["spinner"]) + " " + bar + "  " +
+        _paint(f"{status:<17}", colors["subtitle"]), 49)
     out.append(RESET)
     return "".join(out)
 
@@ -342,7 +395,7 @@ def resolve_theme_name(config=None):
                     return value
     except Exception:
         pass
-    return "Tokyo Night"
+    return "Vex Graphite"
 
 
 def play(duration=DURATION, *, key_pressed=None, size=None,

@@ -203,11 +203,11 @@ def thinking(label="thinking..."):
 
 
 def top_bar(folder, model, session=None):
-    """EXPOSURE CODE | session | folder | model | LIVE."""
+    """VEX CLI | session | folder | model | LIVE."""
     if _SINK is not None:
         return  # the Textual screen draws its own bar
     w = width()
-    brand, live, sep = "EXPOSURE CODE", "LIVE", " | "
+    brand, live, sep = "VEX CLI", "LIVE", " | "
     if session is None:
         session = _session
     session = cut(str(session or "New chat"), 28)
@@ -365,12 +365,12 @@ def split_parts(text):
 
 
 def ai(text):
-    """AI message: EXPOSURE: label, then the answer."""
+    """AI message: VEX CLI: label, then the answer."""
     add_tokens(text)
     if _SINK is not None and hasattr(_SINK, "ai"):
         return _SINK.ai(text)
     _emit()
-    _emit(paint("EXPOSURE:", BOLD + YELLOW))
+    _emit(paint("VEX CLI:", BOLD + YELLOW))
     for kind, part in split_parts(text):
         if kind == "code":
             code_block(part)

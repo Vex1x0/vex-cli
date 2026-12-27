@@ -1,4 +1,4 @@
-"""ANSI colors: black and yellow hacker style for EXPOSURE CODE."""
+"""ANSI colors: black and yellow hacker style for VEX CLI."""
 import os
 import re
 

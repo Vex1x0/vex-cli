@@ -1,4 +1,4 @@
-/* EXPOSURE CODE - Tokyo Night terminal styling (default theme).
+/* VEX CLI - Tokyo Night terminal styling (default theme).
    Textual uses the terminal's monospace font. No emoji in this UI. */
 
 $ec-bg: #1a1b26;
@@ -383,7 +383,7 @@ Input:focus {
 }
 
 /* Left column: chat on top, input at the bottom.
-   The docked sidebar takes 30%, so this fills the other 70%. */
+   The docked sidebar takes 24% (30-38 chars), so this fills the rest. */
 .chat-column {
     width: 1fr;
     height: 100%;
@@ -402,8 +402,8 @@ Input:focus {
     padding: 0 2;
 }
 
-/* Right column: full height, 30%, docked right.
-   Subtle left divider only (no heavy box border). */
+/* Right column: full height, 24% (30-38 chars, capped at 38),
+   docked right. Extra width goes to the chat column. */
 .sidebar {
     dock: right;
     width: 24%;
@@ -412,7 +412,7 @@ Input:focus {
     height: 100%;
     background: $ec-panel;
     border-left: solid $ec-line;
-    padding: 0 1;
+    padding: 0;
     overflow-y: auto;
     transition: background 180ms out_cubic, color 180ms out_cubic;
 }
@@ -846,28 +846,28 @@ Input:focus {
 
 
 
-/* 1 EXPOSURE - original black/yellow theme (kept as an option) */
-.theme-exposure, .theme-exposure Screen { background: #0a0a0a; color: #888888; }
-.theme-exposure Static { color: #888888; }
-.theme-exposure Input { background: #0a0a0a; color: #ffd400; border: solid #3a3a00; }
-.theme-exposure Input:focus { border: solid #ffd400; }
-.theme-exposure .footer, .theme-exposure .tab-bar, .theme-exposure .chat-log { background: #0a0a0a; }
-.theme-exposure .palette, .theme-exposure .sidebar, .theme-exposure .slash-wrap, .theme-exposure .session-tab { background: #141414; }
-.theme-exposure .sidebar, .theme-exposure .slash-wrap { border-left: solid #3a3a00; }
-.theme-exposure .logo, .theme-exposure .palette-title, .theme-exposure .side-title, .theme-exposure .thinking, .theme-exposure .footer-mode, .theme-exposure .tab-add { color: #ffd400; }
-.theme-exposure .session-tab.active { background: #ffd400; }
-.theme-exposure .session-tab.active .tab-name, .theme-exposure .session-tab.active .tab-close { color: #0a0a0a; }
-.theme-exposure .tab-close:hover, .theme-exposure .tab-add:hover { background: #ffb000; color: #0a0a0a; }
-.theme-exposure .palette-detail { background: #0a0a0a; border: solid #3a3a00; }
-.theme-exposure .cmd-row { color: #888888; }
-.theme-exposure .cmd-row:hover { background: #141414; color: #ffffff; }
-.theme-exposure .cmd-row.active, .theme-exposure .cmd-btn, .theme-exposure .quick-btn:hover, .theme-exposure .footer-link:hover { background: #ffd400; color: #0a0a0a; }
-.theme-exposure .quick-btn, .theme-exposure .cmd-btn.secondary { background: #141414; color: #ffffff; }
-.theme-exposure .cmd-btn:hover { background: #ffb000; color: #0a0a0a; }
-.theme-exposure .cmd-btn.secondary:hover { background: #ffd400; color: #0a0a0a; }
-.theme-exposure .detail-title { color: #ffd400; }
-.theme-exposure .footer-link { color: #888888; }
-.theme-exposure .home-tagline { color: #ffffff; }
+/* 1 VEX CLI - original black/yellow theme (kept as an option) */
+.theme-vex-classic, .theme-vex-classic Screen { background: #0a0a0a; color: #888888; }
+.theme-vex-classic Static { color: #888888; }
+.theme-vex-classic Input { background: #0a0a0a; color: #ffd400; border: solid #3a3a00; }
+.theme-vex-classic Input:focus { border: solid #ffd400; }
+.theme-vex-classic .footer, .theme-vex-classic .tab-bar, .theme-vex-classic .chat-log { background: #0a0a0a; }
+.theme-vex-classic .palette, .theme-vex-classic .sidebar, .theme-vex-classic .slash-wrap, .theme-vex-classic .session-tab { background: #141414; }
+.theme-vex-classic .sidebar, .theme-vex-classic .slash-wrap { border-left: solid #3a3a00; }
+.theme-vex-classic .logo, .theme-vex-classic .palette-title, .theme-vex-classic .side-title, .theme-vex-classic .thinking, .theme-vex-classic .footer-mode, .theme-vex-classic .tab-add { color: #ffd400; }
+.theme-vex-classic .session-tab.active { background: #ffd400; }
+.theme-vex-classic .session-tab.active .tab-name, .theme-vex-classic .session-tab.active .tab-close { color: #0a0a0a; }
+.theme-vex-classic .tab-close:hover, .theme-vex-classic .tab-add:hover { background: #ffb000; color: #0a0a0a; }
+.theme-vex-classic .palette-detail { background: #0a0a0a; border: solid #3a3a00; }
+.theme-vex-classic .cmd-row { color: #888888; }
+.theme-vex-classic .cmd-row:hover { background: #141414; color: #ffffff; }
+.theme-vex-classic .cmd-row.active, .theme-vex-classic .cmd-btn, .theme-vex-classic .quick-btn:hover, .theme-vex-classic .footer-link:hover { background: #ffd400; color: #0a0a0a; }
+.theme-vex-classic .quick-btn, .theme-vex-classic .cmd-btn.secondary { background: #141414; color: #ffffff; }
+.theme-vex-classic .cmd-btn:hover { background: #ffb000; color: #0a0a0a; }
+.theme-vex-classic .cmd-btn.secondary:hover { background: #ffd400; color: #0a0a0a; }
+.theme-vex-classic .detail-title { color: #ffd400; }
+.theme-vex-classic .footer-link { color: #888888; }
+.theme-vex-classic .home-tagline { color: #ffffff; }
 
 /* Command Center controls for the legacy themes above. */
 .theme-hacker .palette-detail { background: #050505; border: solid #1c4d2a; }
@@ -1021,7 +1021,7 @@ Input > .input--selection {
     background: $ec-yellow;
     color: $ec-bg;
 }
-.theme-exposure Screen > .screen--selection, .theme-exposure Input > .input--selection { background: #ffd400; color: #0a0a0a; }
+.theme-vex-classic Screen > .screen--selection, .theme-vex-classic Input > .input--selection { background: #ffd400; color: #0a0a0a; }
 .theme-hacker Screen > .screen--selection, .theme-hacker Input > .input--selection { background: #00ff66; color: #050505; }
 .theme-cyber Screen > .screen--selection, .theme-cyber Input > .input--selection { background: #b366ff; color: #0d0618; }
 .theme-ocean Screen > .screen--selection, .theme-ocean Input > .input--selection { background: #00d4ff; color: #04121f; }
@@ -1036,3 +1036,319 @@ Input > .input--selection {
 .theme-vaporwave Screen > .screen--selection, .theme-vaporwave Input > .input--selection { background: #ff71ce; color: #120a1e; }
 .theme-ice Screen > .screen--selection, .theme-ice Input > .input--selection { background: #9fe8ff; color: #061018; }
 .theme-ember Screen > .screen--selection, .theme-ember Input > .input--selection { background: #ff6b35; color: #140804; }
+
+/* VEX LAYOUT */
+.home-help { display: none; }
+ModalScreen { align: center middle; background: black 65%; }
+.palette { margin: 0; }
+.palette.command-center { width: 76; height: 94%; }
+.palette-body { layout: vertical; }
+.palette-body .palette-list { width: 100%; height: 1fr; }
+.detail-column { width: 100%; height: 14; margin: 1 0 0 0; }
+.palette-detail { border: none; }
+
+.theme-vex Screen { background: #0e0e10; color: #e8e6e3; }
+.theme-vex ModalScreen { background: black 65%; }
+.theme-vex .palette, .theme-vex .slash-wrap { background: #18181a; }
+.theme-vex .palette-detail { background: #262628; }
+.theme-vex .sidebar { background: #18181a; }
+.theme-vex .footer, .theme-vex .footer Static { background: #0e0e10; color: #8b8992; }
+.theme-vex .palette-title, .theme-vex .detail-title, .theme-vex .side-title { color: #b4a1ff; }
+.theme-vex .cmd-row.active { background: #b4a1ff; color: #0e0e10; }
+.theme-vex .home-input { border: none; border-left: thick #b4a1ff; background: #18181a; color: #e8e6e3; padding: 1 2; height: 3; }
+.theme-vex .home-input:focus { border: none; border-left: thick #b4a1ff; }
+.theme-vex .input-row { background: #18181a; }
+.theme-vex .input-accent { background: #b4a1ff; }
+.theme-vex .quick-btn { background: #18181a; color: #e8e6e3; margin: 0 1; }
+.theme-vex .quick-btn:hover { background: #b4a1ff; color: #0e0e10; }
+
+.theme-tokyo-night Screen { background: #1a1b26; color: #c0caf5; }
+.theme-tokyo-night ModalScreen { background: black 65%; }
+.theme-tokyo-night .palette, .theme-tokyo-night .slash-wrap { background: #23242f; }
+.theme-tokyo-night .palette-detail { background: #31323c; }
+.theme-tokyo-night .sidebar { background: #23242f; }
+.theme-tokyo-night .footer, .theme-tokyo-night .footer Static { background: #1a1b26; color: #9aa5ce; }
+.theme-tokyo-night .palette-title, .theme-tokyo-night .detail-title, .theme-tokyo-night .side-title { color: #7aa2f7; }
+.theme-tokyo-night .cmd-row.active { background: #7aa2f7; color: #1a1b26; }
+.theme-tokyo-night .home-input { border: none; border-left: thick #7aa2f7; background: #23242f; color: #c0caf5; padding: 1 2; height: 3; }
+.theme-tokyo-night .home-input:focus { border: none; border-left: thick #7aa2f7; }
+.theme-tokyo-night .input-row { background: #23242f; }
+.theme-tokyo-night .input-accent { background: #7aa2f7; }
+.theme-tokyo-night .quick-btn { background: #23242f; color: #c0caf5; margin: 0 1; }
+.theme-tokyo-night .quick-btn:hover { background: #7aa2f7; color: #1a1b26; }
+
+.theme-vex-classic Screen { background: #0a0a0a; color: #ffffff; }
+.theme-vex-classic ModalScreen { background: black 65%; }
+.theme-vex-classic .palette, .theme-vex-classic .slash-wrap { background: #141414; }
+.theme-vex-classic .palette-detail { background: #222222; }
+.theme-vex-classic .sidebar { background: #141414; }
+.theme-vex-classic .footer, .theme-vex-classic .footer Static { background: #0a0a0a; color: #888888; }
+.theme-vex-classic .palette-title, .theme-vex-classic .detail-title, .theme-vex-classic .side-title { color: #ffd400; }
+.theme-vex-classic .cmd-row.active { background: #ffd400; color: #0a0a0a; }
+.theme-vex-classic .home-input { border: none; border-left: thick #ffd400; background: #141414; color: #ffffff; padding: 1 2; height: 3; }
+.theme-vex-classic .home-input:focus { border: none; border-left: thick #ffd400; }
+.theme-vex-classic .input-row { background: #141414; }
+.theme-vex-classic .input-accent { background: #ffd400; }
+.theme-vex-classic .quick-btn { background: #141414; color: #ffffff; margin: 0 1; }
+.theme-vex-classic .quick-btn:hover { background: #ffd400; color: #0a0a0a; }
+
+.theme-hacker Screen { background: #050505; color: #ccffcc; }
+.theme-hacker ModalScreen { background: black 65%; }
+.theme-hacker .palette, .theme-hacker .slash-wrap { background: #0f0f0f; }
+.theme-hacker .palette-detail { background: #1e1e1e; }
+.theme-hacker .sidebar { background: #0f0f0f; }
+.theme-hacker .footer, .theme-hacker .footer Static { background: #050505; color: #557755; }
+.theme-hacker .palette-title, .theme-hacker .detail-title, .theme-hacker .side-title { color: #00ff66; }
+.theme-hacker .cmd-row.active { background: #00ff66; color: #050505; }
+.theme-hacker .home-input { border: none; border-left: thick #00ff66; background: #0f0f0f; color: #ccffcc; padding: 1 2; height: 3; }
+.theme-hacker .home-input:focus { border: none; border-left: thick #00ff66; }
+.theme-hacker .input-row { background: #0f0f0f; }
+.theme-hacker .input-accent { background: #00ff66; }
+.theme-hacker .quick-btn { background: #0f0f0f; color: #ccffcc; margin: 0 1; }
+.theme-hacker .quick-btn:hover { background: #00ff66; color: #050505; }
+
+.theme-cyber Screen { background: #0d0618; color: #ffffff; }
+.theme-cyber ModalScreen { background: black 65%; }
+.theme-cyber .palette, .theme-cyber .slash-wrap { background: #171021; }
+.theme-cyber .palette-detail { background: #251f2f; }
+.theme-cyber .sidebar { background: #171021; }
+.theme-cyber .footer, .theme-cyber .footer Static { background: #0d0618; color: #8877aa; }
+.theme-cyber .palette-title, .theme-cyber .detail-title, .theme-cyber .side-title { color: #b366ff; }
+.theme-cyber .cmd-row.active { background: #b366ff; color: #0d0618; }
+.theme-cyber .home-input { border: none; border-left: thick #b366ff; background: #171021; color: #ffffff; padding: 1 2; height: 3; }
+.theme-cyber .home-input:focus { border: none; border-left: thick #b366ff; }
+.theme-cyber .input-row { background: #171021; }
+.theme-cyber .input-accent { background: #b366ff; }
+.theme-cyber .quick-btn { background: #171021; color: #ffffff; margin: 0 1; }
+.theme-cyber .quick-btn:hover { background: #b366ff; color: #0d0618; }
+
+.theme-ocean Screen { background: #04121f; color: #ffffff; }
+.theme-ocean ModalScreen { background: black 65%; }
+.theme-ocean .palette, .theme-ocean .slash-wrap { background: #0e1b28; }
+.theme-ocean .palette-detail { background: #1d2a35; }
+.theme-ocean .sidebar { background: #0e1b28; }
+.theme-ocean .footer, .theme-ocean .footer Static { background: #04121f; color: #6688aa; }
+.theme-ocean .palette-title, .theme-ocean .detail-title, .theme-ocean .side-title { color: #00d4ff; }
+.theme-ocean .cmd-row.active { background: #00d4ff; color: #04121f; }
+.theme-ocean .home-input { border: none; border-left: thick #00d4ff; background: #0e1b28; color: #ffffff; padding: 1 2; height: 3; }
+.theme-ocean .home-input:focus { border: none; border-left: thick #00d4ff; }
+.theme-ocean .input-row { background: #0e1b28; }
+.theme-ocean .input-accent { background: #00d4ff; }
+.theme-ocean .quick-btn { background: #0e1b28; color: #ffffff; margin: 0 1; }
+.theme-ocean .quick-btn:hover { background: #00d4ff; color: #04121f; }
+
+.theme-blood Screen { background: #120505; color: #ffffff; }
+.theme-blood ModalScreen { background: black 65%; }
+.theme-blood .palette, .theme-blood .slash-wrap { background: #1b0f0f; }
+.theme-blood .palette-detail { background: #2a1e1e; }
+.theme-blood .sidebar { background: #1b0f0f; }
+.theme-blood .footer, .theme-blood .footer Static { background: #120505; color: #aa7777; }
+.theme-blood .palette-title, .theme-blood .detail-title, .theme-blood .side-title { color: #ff3344; }
+.theme-blood .cmd-row.active { background: #ff3344; color: #120505; }
+.theme-blood .home-input { border: none; border-left: thick #ff3344; background: #1b0f0f; color: #ffffff; padding: 1 2; height: 3; }
+.theme-blood .home-input:focus { border: none; border-left: thick #ff3344; }
+.theme-blood .input-row { background: #1b0f0f; }
+.theme-blood .input-accent { background: #ff3344; }
+.theme-blood .quick-btn { background: #1b0f0f; color: #ffffff; margin: 0 1; }
+.theme-blood .quick-btn:hover { background: #ff3344; color: #120505; }
+
+.theme-sakura Screen { background: #140812; color: #fff0f7; }
+.theme-sakura ModalScreen { background: black 65%; }
+.theme-sakura .palette, .theme-sakura .slash-wrap { background: #1d121b; }
+.theme-sakura .palette-detail { background: #2c212a; }
+.theme-sakura .sidebar { background: #1d121b; }
+.theme-sakura .footer, .theme-sakura .footer Static { background: #140812; color: #aa88aa; }
+.theme-sakura .palette-title, .theme-sakura .detail-title, .theme-sakura .side-title { color: #ff66bb; }
+.theme-sakura .cmd-row.active { background: #ff66bb; color: #140812; }
+.theme-sakura .home-input { border: none; border-left: thick #ff66bb; background: #1d121b; color: #fff0f7; padding: 1 2; height: 3; }
+.theme-sakura .home-input:focus { border: none; border-left: thick #ff66bb; }
+.theme-sakura .input-row { background: #1d121b; }
+.theme-sakura .input-accent { background: #ff66bb; }
+.theme-sakura .quick-btn { background: #1d121b; color: #fff0f7; margin: 0 1; }
+.theme-sakura .quick-btn:hover { background: #ff66bb; color: #140812; }
+
+.theme-matrix Screen { background: #021004; color: #d0ffd8; }
+.theme-matrix ModalScreen { background: black 65%; }
+.theme-matrix .palette, .theme-matrix .slash-wrap { background: #0c1a0e; }
+.theme-matrix .palette-detail { background: #1b281d; }
+.theme-matrix .sidebar { background: #0c1a0e; }
+.theme-matrix .footer, .theme-matrix .footer Static { background: #021004; color: #4d7a55; }
+.theme-matrix .palette-title, .theme-matrix .detail-title, .theme-matrix .side-title { color: #33ff66; }
+.theme-matrix .cmd-row.active { background: #33ff66; color: #021004; }
+.theme-matrix .home-input { border: none; border-left: thick #33ff66; background: #0c1a0e; color: #d0ffd8; padding: 1 2; height: 3; }
+.theme-matrix .home-input:focus { border: none; border-left: thick #33ff66; }
+.theme-matrix .input-row { background: #0c1a0e; }
+.theme-matrix .input-accent { background: #33ff66; }
+.theme-matrix .quick-btn { background: #0c1a0e; color: #d0ffd8; margin: 0 1; }
+.theme-matrix .quick-btn:hover { background: #33ff66; color: #021004; }
+
+.theme-sunset Screen { background: #1a0b05; color: #fff3e6; }
+.theme-sunset ModalScreen { background: black 65%; }
+.theme-sunset .palette, .theme-sunset .slash-wrap { background: #23150f; }
+.theme-sunset .palette-detail { background: #31231e; }
+.theme-sunset .sidebar { background: #23150f; }
+.theme-sunset .footer, .theme-sunset .footer Static { background: #1a0b05; color: #a87555; }
+.theme-sunset .palette-title, .theme-sunset .detail-title, .theme-sunset .side-title { color: #ff8c42; }
+.theme-sunset .cmd-row.active { background: #ff8c42; color: #1a0b05; }
+.theme-sunset .home-input { border: none; border-left: thick #ff8c42; background: #23150f; color: #fff3e6; padding: 1 2; height: 3; }
+.theme-sunset .home-input:focus { border: none; border-left: thick #ff8c42; }
+.theme-sunset .input-row { background: #23150f; }
+.theme-sunset .input-accent { background: #ff8c42; }
+.theme-sunset .quick-btn { background: #23150f; color: #fff3e6; margin: 0 1; }
+.theme-sunset .quick-btn:hover { background: #ff8c42; color: #1a0b05; }
+
+.theme-midnight Screen { background: #05080f; color: #e8eeff; }
+.theme-midnight ModalScreen { background: black 65%; }
+.theme-midnight .palette, .theme-midnight .slash-wrap { background: #0f1219; }
+.theme-midnight .palette-detail { background: #1e2127; }
+.theme-midnight .sidebar { background: #0f1219; }
+.theme-midnight .footer, .theme-midnight .footer Static { background: #05080f; color: #5f6d92; }
+.theme-midnight .palette-title, .theme-midnight .detail-title, .theme-midnight .side-title { color: #7aa2ff; }
+.theme-midnight .cmd-row.active { background: #7aa2ff; color: #05080f; }
+.theme-midnight .home-input { border: none; border-left: thick #7aa2ff; background: #0f1219; color: #e8eeff; padding: 1 2; height: 3; }
+.theme-midnight .home-input:focus { border: none; border-left: thick #7aa2ff; }
+.theme-midnight .input-row { background: #0f1219; }
+.theme-midnight .input-accent { background: #7aa2ff; }
+.theme-midnight .quick-btn { background: #0f1219; color: #e8eeff; margin: 0 1; }
+.theme-midnight .quick-btn:hover { background: #7aa2ff; color: #05080f; }
+
+.theme-forest Screen { background: #07120b; color: #e6ffe9; }
+.theme-forest ModalScreen { background: black 65%; }
+.theme-forest .palette, .theme-forest .slash-wrap { background: #111b15; }
+.theme-forest .palette-detail { background: #202a23; }
+.theme-forest .sidebar { background: #111b15; }
+.theme-forest .footer, .theme-forest .footer Static { background: #07120b; color: #6b8f70; }
+.theme-forest .palette-title, .theme-forest .detail-title, .theme-forest .side-title { color: #7ee787; }
+.theme-forest .cmd-row.active { background: #7ee787; color: #07120b; }
+.theme-forest .home-input { border: none; border-left: thick #7ee787; background: #111b15; color: #e6ffe9; padding: 1 2; height: 3; }
+.theme-forest .home-input:focus { border: none; border-left: thick #7ee787; }
+.theme-forest .input-row { background: #111b15; }
+.theme-forest .input-accent { background: #7ee787; }
+.theme-forest .quick-btn { background: #111b15; color: #e6ffe9; margin: 0 1; }
+.theme-forest .quick-btn:hover { background: #7ee787; color: #07120b; }
+
+.theme-mono Screen { background: #0b0b0b; color: #ffffff; }
+.theme-mono ModalScreen { background: black 65%; }
+.theme-mono .palette, .theme-mono .slash-wrap { background: #151515; }
+.theme-mono .palette-detail { background: #232323; }
+.theme-mono .sidebar { background: #151515; }
+.theme-mono .footer, .theme-mono .footer Static { background: #0b0b0b; color: #909090; }
+.theme-mono .palette-title, .theme-mono .detail-title, .theme-mono .side-title { color: #e8e8e8; }
+.theme-mono .cmd-row.active { background: #e8e8e8; color: #0b0b0b; }
+.theme-mono .home-input { border: none; border-left: thick #e8e8e8; background: #151515; color: #ffffff; padding: 1 2; height: 3; }
+.theme-mono .home-input:focus { border: none; border-left: thick #e8e8e8; }
+.theme-mono .input-row { background: #151515; }
+.theme-mono .input-accent { background: #e8e8e8; }
+.theme-mono .quick-btn { background: #151515; color: #ffffff; margin: 0 1; }
+.theme-mono .quick-btn:hover { background: #e8e8e8; color: #0b0b0b; }
+
+.theme-amber Screen { background: #120c02; color: #ffe9c2; }
+.theme-amber ModalScreen { background: black 65%; }
+.theme-amber .palette, .theme-amber .slash-wrap { background: #1b160c; }
+.theme-amber .palette-detail { background: #2a241b; }
+.theme-amber .sidebar { background: #1b160c; }
+.theme-amber .footer, .theme-amber .footer Static { background: #120c02; color: #9a7d4a; }
+.theme-amber .palette-title, .theme-amber .detail-title, .theme-amber .side-title { color: #ffb000; }
+.theme-amber .cmd-row.active { background: #ffb000; color: #120c02; }
+.theme-amber .home-input { border: none; border-left: thick #ffb000; background: #1b160c; color: #ffe9c2; padding: 1 2; height: 3; }
+.theme-amber .home-input:focus { border: none; border-left: thick #ffb000; }
+.theme-amber .input-row { background: #1b160c; }
+.theme-amber .input-accent { background: #ffb000; }
+.theme-amber .quick-btn { background: #1b160c; color: #ffe9c2; margin: 0 1; }
+.theme-amber .quick-btn:hover { background: #ffb000; color: #120c02; }
+
+.theme-vaporwave Screen { background: #120a1e; color: #e8f0ff; }
+.theme-vaporwave ModalScreen { background: black 65%; }
+.theme-vaporwave .palette, .theme-vaporwave .slash-wrap { background: #1b1427; }
+.theme-vaporwave .palette-detail { background: #2a2234; }
+.theme-vaporwave .sidebar { background: #1b1427; }
+.theme-vaporwave .footer, .theme-vaporwave .footer Static { background: #120a1e; color: #7a6a9a; }
+.theme-vaporwave .palette-title, .theme-vaporwave .detail-title, .theme-vaporwave .side-title { color: #ff71ce; }
+.theme-vaporwave .cmd-row.active { background: #ff71ce; color: #120a1e; }
+.theme-vaporwave .home-input { border: none; border-left: thick #ff71ce; background: #1b1427; color: #e8f0ff; padding: 1 2; height: 3; }
+.theme-vaporwave .home-input:focus { border: none; border-left: thick #ff71ce; }
+.theme-vaporwave .input-row { background: #1b1427; }
+.theme-vaporwave .input-accent { background: #ff71ce; }
+.theme-vaporwave .quick-btn { background: #1b1427; color: #e8f0ff; margin: 0 1; }
+.theme-vaporwave .quick-btn:hover { background: #ff71ce; color: #120a1e; }
+
+.theme-ice Screen { background: #061018; color: #f0fbff; }
+.theme-ice ModalScreen { background: black 65%; }
+.theme-ice .palette, .theme-ice .slash-wrap { background: #101a21; }
+.theme-ice .palette-detail { background: #1f282f; }
+.theme-ice .sidebar { background: #101a21; }
+.theme-ice .footer, .theme-ice .footer Static { background: #061018; color: #6a8b9a; }
+.theme-ice .palette-title, .theme-ice .detail-title, .theme-ice .side-title { color: #9fe8ff; }
+.theme-ice .cmd-row.active { background: #9fe8ff; color: #061018; }
+.theme-ice .home-input { border: none; border-left: thick #9fe8ff; background: #101a21; color: #f0fbff; padding: 1 2; height: 3; }
+.theme-ice .home-input:focus { border: none; border-left: thick #9fe8ff; }
+.theme-ice .input-row { background: #101a21; }
+.theme-ice .input-accent { background: #9fe8ff; }
+.theme-ice .quick-btn { background: #101a21; color: #f0fbff; margin: 0 1; }
+.theme-ice .quick-btn:hover { background: #9fe8ff; color: #061018; }
+
+.theme-ember Screen { background: #140804; color: #ffe8dd; }
+.theme-ember ModalScreen { background: black 65%; }
+.theme-ember .palette, .theme-ember .slash-wrap { background: #1d120e; }
+.theme-ember .palette-detail { background: #2c211d; }
+.theme-ember .sidebar { background: #1d120e; }
+.theme-ember .footer, .theme-ember .footer Static { background: #140804; color: #a06a55; }
+.theme-ember .palette-title, .theme-ember .detail-title, .theme-ember .side-title { color: #ff6b35; }
+.theme-ember .cmd-row.active { background: #ff6b35; color: #140804; }
+.theme-ember .home-input { border: none; border-left: thick #ff6b35; background: #1d120e; color: #ffe8dd; padding: 1 2; height: 3; }
+.theme-ember .home-input:focus { border: none; border-left: thick #ff6b35; }
+.theme-ember .input-row { background: #1d120e; }
+.theme-ember .input-accent { background: #ff6b35; }
+.theme-ember .quick-btn { background: #1d120e; color: #ffe8dd; margin: 0 1; }
+.theme-ember .quick-btn:hover { background: #ff6b35; color: #140804; }
+.theme-vex .palette Input { border: none; border-bottom: solid #b4a1ff; }
+.theme-vex .cmd-btn { background: #b4a1ff; color: #0e0e10; }
+.theme-vex .cmd-btn.secondary { background: transparent; color: #e8e6e3; }
+.theme-tokyo-night .palette Input { border: none; border-bottom: solid #7aa2f7; }
+.theme-tokyo-night .cmd-btn { background: #7aa2f7; color: #1a1b26; }
+.theme-tokyo-night .cmd-btn.secondary { background: transparent; color: #c0caf5; }
+.theme-vex-classic .palette Input { border: none; border-bottom: solid #ffd400; }
+.theme-vex-classic .cmd-btn { background: #ffd400; color: #0a0a0a; }
+.theme-vex-classic .cmd-btn.secondary { background: transparent; color: #ffffff; }
+.theme-hacker .palette Input { border: none; border-bottom: solid #00ff66; }
+.theme-hacker .cmd-btn { background: #00ff66; color: #050505; }
+.theme-hacker .cmd-btn.secondary { background: transparent; color: #ccffcc; }
+.theme-cyber .palette Input { border: none; border-bottom: solid #b366ff; }
+.theme-cyber .cmd-btn { background: #b366ff; color: #0d0618; }
+.theme-cyber .cmd-btn.secondary { background: transparent; color: #ffffff; }
+.theme-ocean .palette Input { border: none; border-bottom: solid #00d4ff; }
+.theme-ocean .cmd-btn { background: #00d4ff; color: #04121f; }
+.theme-ocean .cmd-btn.secondary { background: transparent; color: #ffffff; }
+.theme-blood .palette Input { border: none; border-bottom: solid #ff3344; }
+.theme-blood .cmd-btn { background: #ff3344; color: #120505; }
+.theme-blood .cmd-btn.secondary { background: transparent; color: #ffffff; }
+.theme-sakura .palette Input { border: none; border-bottom: solid #ff66bb; }
+.theme-sakura .cmd-btn { background: #ff66bb; color: #140812; }
+.theme-sakura .cmd-btn.secondary { background: transparent; color: #fff0f7; }
+.theme-matrix .palette Input { border: none; border-bottom: solid #33ff66; }
+.theme-matrix .cmd-btn { background: #33ff66; color: #021004; }
+.theme-matrix .cmd-btn.secondary { background: transparent; color: #d0ffd8; }
+.theme-sunset .palette Input { border: none; border-bottom: solid #ff8c42; }
+.theme-sunset .cmd-btn { background: #ff8c42; color: #1a0b05; }
+.theme-sunset .cmd-btn.secondary { background: transparent; color: #fff3e6; }
+.theme-midnight .palette Input { border: none; border-bottom: solid #7aa2ff; }
+.theme-midnight .cmd-btn { background: #7aa2ff; color: #05080f; }
+.theme-midnight .cmd-btn.secondary { background: transparent; color: #e8eeff; }
+.theme-forest .palette Input { border: none; border-bottom: solid #7ee787; }
+.theme-forest .cmd-btn { background: #7ee787; color: #07120b; }
+.theme-forest .cmd-btn.secondary { background: transparent; color: #e6ffe9; }
+.theme-mono .palette Input { border: none; border-bottom: solid #e8e8e8; }
+.theme-mono .cmd-btn { background: #e8e8e8; color: #0b0b0b; }
+.theme-mono .cmd-btn.secondary { background: transparent; color: #ffffff; }
+.theme-amber .palette Input { border: none; border-bottom: solid #ffb000; }
+.theme-amber .cmd-btn { background: #ffb000; color: #120c02; }
+.theme-amber .cmd-btn.secondary { background: transparent; color: #ffe9c2; }
+.theme-vaporwave .palette Input { border: none; border-bottom: solid #ff71ce; }
+.theme-vaporwave .cmd-btn { background: #ff71ce; color: #120a1e; }
+.theme-vaporwave .cmd-btn.secondary { background: transparent; color: #e8f0ff; }
+.theme-ice .palette Input { border: none; border-bottom: solid #9fe8ff; }
+.theme-ice .cmd-btn { background: #9fe8ff; color: #061018; }
+.theme-ice .cmd-btn.secondary { background: transparent; color: #f0fbff; }
+.theme-ember .palette Input { border: none; border-bottom: solid #ff6b35; }
+.theme-ember .cmd-btn { background: #ff6b35; color: #140804; }
+.theme-ember .cmd-btn.secondary { background: transparent; color: #ffe8dd; }

@@ -30,12 +30,12 @@ async def run():
     from providers import catalog
     from tools import get_root
     from ui import app as app_module
-    from ui.app import THEMES, ExposureApp
+    from ui.app import THEMES, VexApp
     from ui.session_screen import SessionScreen
 
     assert "MISTRAL" not in [name for name, _ in catalog(load_config())]
-    assert len(THEMES) == 16, len(THEMES)
-    assert len({theme["css"] for theme in THEMES}) == 16
+    assert len(THEMES) == 17, len(THEMES)
+    assert len({theme["css"] for theme in THEMES}) == 17
 
     with tempfile.TemporaryDirectory() as folder:
         isolated_memory(folder)
@@ -43,7 +43,7 @@ async def run():
         os.makedirs(workspace)
 
         config = load_config()
-        app = ExposureApp(config, workspace)
+        app = VexApp(config, workspace)
         saved = []
         app_module.save_config = lambda cfg: saved.append(dict(cfg))
         app.save_config = app_module.save_config
@@ -57,8 +57,8 @@ async def run():
             assert "%" in text_of(screen.query_one("#side-context", Static))
             assert screen.query_one("#side-token-usage", Static) is not None
 
-            # --- EXPOSURE.md exists and the toggles write it back ----------
-            behavior_file = os.path.join(workspace, "EXPOSURE.md")
+            # --- VEX_CLI.md exists and the toggles write it back ----------
+            behavior_file = os.path.join(workspace, "VEX_CLI.md")
             assert os.path.isfile(behavior_file), behavior_file
             ai = text_of(screen.query_one("#side-ai", Static))
             assert "Safe mode" in ai
@@ -135,13 +135,13 @@ async def run():
             await pilot.press("escape")
             await pilot.pause()
 
-            # All 16 themes still apply only when picked.
+            # All 17 themes still apply only when picked.
             saves_before_themes = len(saved)
             for theme in THEMES:
                 app.apply_theme(theme["name"])
                 assert app.theme_name == theme["name"]
             assert app.theme_name == THEMES[-1]["name"]
-            app.apply_theme(config.get("theme", "Exposure"))
+            app.apply_theme(config.get("theme", "Vex Classic"))
             assert len(saved) == saves_before_themes, \
                 "theme change must not save unless asked"
 

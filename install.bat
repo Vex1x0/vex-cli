@@ -2,21 +2,21 @@
 setlocal
 cd /d "%~dp0"
 
-echo Installing EXPOSURE CODE as a global command...
+echo Installing VEX CLI as a global command...
 python -m pip install -e .
 if errorlevel 1 goto failed
 
 for /f "delims=" %%S in ('python -c "import os, site; print(os.path.join(os.path.dirname(site.getusersitepackages()), 'Scripts'))"') do set "SCRIPTDIR=%%S"
 if not defined SCRIPTDIR goto noscripts
 
-where exposure >nul 2>nul
+where Vex-CLI >nul 2>nul
 if errorlevel 1 goto addpath
 
 echo.
-echo OK: "exposure" command is available.
+echo OK: "Vex-CLI" command is available.
 echo Test it from any folder:
-echo   cd C:\Users\Rosnina80\Desktop
-echo   exposure
+echo   cd %USERPROFILE%\Desktop
+echo   Vex-CLI
 goto done
 
 :addpath
@@ -27,14 +27,14 @@ powershell -NoProfile -Command "$s='%SCRIPTDIR%'; $p=[Environment]::GetEnvironme
 if errorlevel 1 goto failed
 set "PATH=%PATH%;%SCRIPTDIR%"
 
-where exposure >nul 2>nul
+where Vex-CLI >nul 2>nul
 if errorlevel 1 goto notfound
 
 echo.
-echo OK: "exposure" command is available.
+echo OK: "Vex-CLI" command is available.
 echo Open a NEW CMD window, then test it from any folder:
-echo   cd C:\Users\Rosnina80\Desktop
-echo   exposure
+echo   cd %USERPROFILE%\Desktop
+echo   Vex-CLI
 goto done
 
 :noscripts
@@ -43,7 +43,7 @@ goto failed
 
 :notfound
 echo.
-echo "exposure" is still not on PATH. Add this folder manually:
+echo "Vex-CLI" is still not on PATH. Add this folder manually:
 echo   %SCRIPTDIR%
 goto failed
 

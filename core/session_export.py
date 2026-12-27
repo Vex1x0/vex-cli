@@ -24,7 +24,7 @@ REDACT = [
         r"\b(\s*[:=]\s*['\"]?)([A-Za-z0-9_\-./+=]{8,})"),
 ]
 
-ROLE_HEAD = re.compile(r"^##\s+(YOU|EXPOSURE|USER|ASSISTANT)\s*$")
+ROLE_HEAD = re.compile(r"^##\s+(YOU|VEX CLI|USER|ASSISTANT)\s*$")
 
 
 def redact(text):
@@ -77,7 +77,7 @@ def to_markdown(session):
             lines.append(f"- {key}: {redact(session[key])}")
     lines.append("")
     for role, content in _iter_messages(session.get("messages")):
-        label = "YOU" if str(role).upper() in ("user", "you") else "EXPOSURE"
+        label = "YOU" if str(role).upper() in ("user", "you") else "VEX CLI"
         lines.append(f"## {label}")
         lines.append(redact(content).strip())
         lines.append("")
@@ -90,7 +90,7 @@ def to_json(session):
     clean["messages"] = [[role, redact(content)]
                          for role, content in _iter_messages(
                              session.get("messages"))]
-    clean["format"] = "exposure-session-v1"
+    clean["format"] = "vex-cli-session-v1"
     clean["exported_at"] = datetime.now().isoformat(timespec="seconds")
     return json.dumps(clean, indent=2, ensure_ascii=False) + "\n"
 

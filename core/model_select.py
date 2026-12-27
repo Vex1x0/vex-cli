@@ -1,4 +1,4 @@
-"""Auto model picker for EXPOSURE CODE.
+"""Auto model picker for VEX CLI.
 
 This does not touch OpenRouter. It only chooses which model name the app
 puts first in config["model"]; the provider keeps its existing fallback.

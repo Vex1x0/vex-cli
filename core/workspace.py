@@ -1,6 +1,6 @@
 """Workspace folder switching and the recent folder list.
 
-Config, .env, memory and sessions always stay in the exposure-code folder.
+Config, .env, memory and sessions always stay in the vex-cli folder.
 Only the tools root (the folder the AI may work in) changes here.
 """
 import json

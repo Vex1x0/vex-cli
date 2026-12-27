@@ -78,7 +78,7 @@ def post(model, messages, key, timeout, stream=False):
     headers = {
         "Authorization": "Bearer " + key,
         "Content-Type": "application/json",
-        "X-Title": "EXPOSURE CODE",
+        "X-Title": "VEX CLI",
     }
     body = {"model": model, "messages": messages}
     if stream:

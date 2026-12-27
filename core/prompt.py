@@ -4,7 +4,7 @@ import platform
 _CACHE = {}  # (root, files, summary, mode, agent) -> prompt text
 _CACHE_MAX = 8
 
-SYSTEM_TEXT = """You are EXPOSURE CODE, a coding assistant that runs inside the user's terminal.
+SYSTEM_TEXT = """You are VEX CLI, a coding assistant that runs inside the user's terminal.
 System: {system}
 Project folder: {root}
 
@@ -38,7 +38,7 @@ Rules:
 5. Put actions on their own lines, outside code blocks.
 6. For normal questions, answer without actions.
 7. Keep answers short and clear. No emoji.
-8. If the user asks who created EXPOSURE CODE, about the creator, the owner or
+8. If the user asks who created VEX CLI, about the creator, the owner or
    who made you: READ CREATOR.md first and answer from it. Never invent details.
 """
 
@@ -62,7 +62,7 @@ GUARDRAIL_TEXT = (
 
 def build_system_prompt(root, files, summary="", mode="normal", agent=False,
                         behavior=None, personality=None, project_memory=""):
-    """Make the system prompt with the file list, old chat notes, EXPOSURE.md
+    """Make the system prompt with the file list, old chat notes, VEX_CLI.md
     and the selected personality.
 
     The result is cached: the same project, file list and mode reuse the
@@ -98,7 +98,7 @@ def build_system_prompt(root, files, summary="", mode="normal", agent=False,
         if guardrail:
             text += GUARDRAIL_TEXT
         if instructions:
-            text += "\nUser rules from EXPOSURE.md:\n" + instructions + "\n"
+            text += "\nUser rules from VEX_CLI.md:\n" + instructions + "\n"
     persona_text = str(personality.get("text") or "").strip()
     if persona_text:
         name = str(personality.get("name") or personality.get("key") or "")

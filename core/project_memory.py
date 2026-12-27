@@ -1,4 +1,4 @@
-"""Long-term project notes the user asks Exposure to remember."""
+"""Long-term project notes the user asks Vex CLI to remember."""
 import json
 import os
 

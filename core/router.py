@@ -22,14 +22,16 @@ from commands.config_cmd import cmd_config
 from commands.edit import cmd_create, cmd_edit
 from commands.export import cmd_export, cmd_import
 from commands.help import cmd_help
+from commands.keys import cmd_keys
 from commands.mcp import cmd_mcp
-from commands.model import cmd_model
+from commands.model import cmd_auto, cmd_model
 from commands.open import cmd_open
 from commands.read import cmd_list, cmd_read
 from commands.run import cmd_run
 from commands.sessions import cmd_delete, cmd_new, cmd_rename, cmd_sessions, cmd_switch
 from commands.undo import cmd_undo
 from commands.update import cmd_update
+from commands.zen_reset import cmd_zenreset
 from core import brain, log_error
 from providers.openrouter import AIError
 from tools import ToolError
@@ -37,8 +39,10 @@ from ui import terminal
 
 COMMANDS = {
     "help": cmd_help,
+    "keys": cmd_keys,
     "mcp": cmd_mcp,
     "model": cmd_model,
+    "auto": cmd_auto,
     "open": cmd_open,
     "read": cmd_read,
     "edit": cmd_edit,
@@ -72,6 +76,7 @@ COMMANDS = {
     "export": cmd_export,
     "import": cmd_import,
     "account": cmd_account,
+    "zenreset": cmd_zenreset,
 }
 
 

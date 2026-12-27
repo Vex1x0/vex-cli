@@ -50,7 +50,7 @@ if ($img -ne $null) {
         $g.DrawImage($img, 0, 0, $max, $nh)
         $img = $bmp
     }
-    $path = Join-Path $env:TEMP ('exposure-paste-' + [Guid]::NewGuid().ToString('N') + '.jpg')
+    $path = Join-Path $env:TEMP ('vex-cli-paste-' + [Guid]::NewGuid().ToString('N') + '.jpg')
     $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
     $params = New-Object System.Drawing.Imaging.EncoderParameters(1)
     $params.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, 85)

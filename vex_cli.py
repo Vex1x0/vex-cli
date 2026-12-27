@@ -1,9 +1,9 @@
-"""EXPOSURE CODE - terminal AI coding assistant.
+"""VEX CLI - terminal AI coding assistant.
 
-Run:  exposure                        (global command, workspace = current folder)
-      python exposure.py              (same UI when run from the project folder)
-      python exposure.py my-folder    (work in another folder)
-      python exposure.py --cli        (classic terminal chat)
+Run:  Vex-CLI                        (global command, workspace = current folder)
+      python vex_cli.py              (same UI when run from the project folder)
+      python vex_cli.py my-folder    (work in another folder)
+      python vex_cli.py --cli        (classic terminal chat)
 """
 import os
 import sys
@@ -90,7 +90,7 @@ def main():
         return
     try:
         import splash
-        splash.play(theme_name=str((config or {}).get("theme") or "Tokyo Night"))
+        splash.play(theme_name=str((config or {}).get("theme") or "Vex Graphite"))
     except Exception:
         pass  # terminal quirk must never block the main UI
     run_app(config, folder)

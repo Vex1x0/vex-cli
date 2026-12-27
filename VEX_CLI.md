@@ -1,4 +1,4 @@
-# EXPOSURE.md - behavior of EXPOSURE CODE
+# VEX_CLI.md - behavior of VEX CLI
 # Change a setting to true or false, save, then Ctrl+P > Reload behavior.
 
 guardrail = true

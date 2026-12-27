@@ -1,4 +1,4 @@
-"""EXPOSURE.md: the behavior file of EXPOSURE CODE.
+"""VEX_CLI.md: the behavior file of VEX CLI.
 
 It holds three true/false settings and free instructions for the AI:
 
@@ -17,7 +17,7 @@ import re
 
 from core import BASE_DIR, log_error
 
-NAME = "EXPOSURE.md"
+NAME = "VEX_CLI.md"
 BOOL_SETTINGS = ("guardrail", "confirm_write", "auto_fix", "auto_switch")
 SETTINGS = BOOL_SETTINGS
 DEFAULTS = {"guardrail": True, "confirm_write": True, "auto_fix": True,
@@ -35,7 +35,7 @@ _cache = None
 
 
 def template(settings=None, instructions=None, personality_name=None):
-    """The starter EXPOSURE.md text."""
+    """The starter VEX_CLI.md text."""
     values = dict(DEFAULTS)
     values.update(settings or {})
     if personality_name:
@@ -46,7 +46,7 @@ def template(settings=None, instructions=None, personality_name=None):
         return "true" if values.get(key) else "false"
 
     return (
-        "# EXPOSURE.md - behavior of EXPOSURE CODE\n"
+        "# VEX_CLI.md - behavior of VEX CLI\n"
         "# Change a setting to true or false, save, then Ctrl+P > Reload behavior.\n"
         "\n"
         f"guardrail = {flag('guardrail')}\n"
@@ -71,7 +71,7 @@ def workspace_root():
 
 
 def workspace_path():
-    """EXPOSURE.md inside the workspace folder."""
+    """VEX_CLI.md inside the workspace folder."""
     return os.path.join(workspace_root(), NAME)
 
 
@@ -84,7 +84,7 @@ def path():
 
 
 def parse(text):
-    """Read settings and instructions from EXPOSURE.md text."""
+    """Read settings and instructions from VEX_CLI.md text."""
     settings = dict(DEFAULTS)
     instructions = []
     in_instructions = False
@@ -121,7 +121,7 @@ def load(force=False):
     except FileNotFoundError:
         pass
     except Exception as error:
-        log_error("read EXPOSURE.md", error)
+        log_error("read VEX_CLI.md", error)
     _cache = parse(text)
     _cache["path"] = file
     return _cache
@@ -148,7 +148,7 @@ def personality_name():
 
 
 def write(values):
-    """Save settings (and instructions) to the workspace EXPOSURE.md."""
+    """Save settings (and instructions) to the workspace VEX_CLI.md."""
     global _cache
     current = load()
     merged = {key: values.get(key, current.get(key, DEFAULTS[key]))
@@ -162,7 +162,7 @@ def write(values):
         with open(file, "w", encoding="utf-8") as f:
             f.write(template(merged, instructions, persona))
     except Exception as error:
-        log_error("write EXPOSURE.md", error)
+        log_error("write VEX_CLI.md", error)
         return None
     _cache = None
     load(force=True)
@@ -170,7 +170,7 @@ def write(values):
 
 
 def ensure_template():
-    """Create the workspace EXPOSURE.md when it is missing. Returns its path."""
+    """Create the workspace VEX_CLI.md when it is missing. Returns its path."""
     file = workspace_path()
     if os.path.isfile(file):
         return file
@@ -188,7 +188,7 @@ def toggle(key):
 
 
 def set_personality(name):
-    """Save the selected personality in EXPOSURE.md. Returns True on success."""
+    """Save the selected personality in VEX_CLI.md. Returns True on success."""
     return write({"personality": str(name or "normal")}) is not None
 
 

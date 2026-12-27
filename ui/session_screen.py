@@ -413,6 +413,7 @@ class SessionScreen(Screen):
                                "memory": False}
         self._sidebar_hidden = False
         self._sidebar_hidden_applied = None
+        self._sidebar_temp_visible = None
         self._frames = SPINNER_BRAILLE if getattr(terminal, "UNICODE", True) else SPINNER
         self.slash_visible = False
         self.slash_index = 0
@@ -462,7 +463,7 @@ class SessionScreen(Screen):
 
             with Vertical(classes="sidebar"):
                 # Chat title.
-                yield Static("Chat", classes="side-title")
+                yield Static("VEX CLI", classes="side-title")
                 yield Static("", id="side-session", classes="side-value")
 
                 # ▼ Context (tokens / percent / spent).
@@ -506,14 +507,14 @@ class SessionScreen(Screen):
                 yield Static("• Disabled", id="side-memory",
                              classes="side-content side-dim")
 
-                # ▼ AI (existing Exposure data) - collapsed by default.
+                # ▼ AI (existing Vex CLI data) - collapsed by default.
                 yield ClickRow("▼ AI", id="sec-ai", classes="side-section",
                                on_click=lambda: self._toggle_section("ai"))
                 yield Static(id="side-ai", classes="side-content")
 
                 # Project path (truncated) and version.
                 yield Static("", id="side-project", classes="side-value")
-                yield Static("• Exposure Code Alpha 1.3", classes="side-value")
+                yield Static("Version 1.3.2", classes="side-value")
 
         with Horizontal(classes="footer"):
             yield Static(self.app.footer_text, classes="footer-left")
@@ -566,12 +567,27 @@ class SessionScreen(Screen):
         self.refresh_input_status()
 
     def action_toggle_sidebar(self):
-        """Ctrl+B: show/hide the sidebar."""
+        """Ctrl+B: show/hide the sidebar.
+
+        On a small terminal (<100 columns) the sidebar is auto-hidden, so the
+        toggle is temporary until the next resize: it must not persist a
+        manual show/hide that would fight the auto-hide rule.
+        """
         try:
             sidebar = self.query_one(".sidebar")
+            width = self.app.size.width
             hidden = sidebar.styles.display == "none"
-            sidebar.styles.display = "none" if not hidden else "block"
+            if width and width < 100:
+                if hidden:
+                    self._sidebar_temp_visible = True
+                    sidebar.styles.display = "block"
+                else:
+                    self._sidebar_temp_visible = False
+                    sidebar.styles.display = "none"
+                return
+            self._sidebar_temp_visible = None
             self._sidebar_hidden = not hidden
+            sidebar.styles.display = "none" if self._sidebar_hidden else "block"
             self._save_side_state()
         except Exception:
             pass
@@ -683,12 +699,16 @@ class SessionScreen(Screen):
         grey = getattr(self.app, "theme_grey", "#9aa5ce")
         if role_text == "YOU":
             label_style = f"bold {accent}"
-        elif role_text == "EXPOSURE":
+        elif role_text == "VEX CLI":
             label_style = f"bold {text_color}"
         else:
             label_style = f"bold {grey}"
         label = Text(role_text + "\n", style=label_style)
         body = Text(plain(text), style=grey)
+        if role_text in ("USER", "YOU"):
+            label = Text("")
+            body = Text(plain(text),
+                        style=f"bold {accent}")
         self.query_one("#chat-log", RichLog).write(Text.assemble(label, body, "\n"))
 
     def add_status(self, text):
@@ -808,7 +828,9 @@ class SessionScreen(Screen):
         except (TypeError, ValueError, ZeroDivisionError):
             percent = 0
 
-        self._set("#side-session", memory.session_name() or "Chat")
+        self._set("#side-session",
+                  terminal.cut(memory.session_name() or "Chat",
+                              self._side_content_width()))
         self._set("#side-project", terminal.cut(terminal.project_path(), 30))
 
         self._set("#side-context", self._build_context(total_tokens, percent))
@@ -917,8 +939,12 @@ class SessionScreen(Screen):
         except Exception:
             width = None
         if width and width < 100:
-            effective = True  # auto-hide on small terminals
+            if self._sidebar_temp_visible is None:
+                effective = True  # auto-hide on small terminals
+            else:
+                effective = not self._sidebar_temp_visible  # user override
         else:
+            self._sidebar_temp_visible = None
             effective = self._sidebar_hidden  # remember manual choice
         if effective == self._sidebar_hidden_applied:
             return
@@ -929,11 +955,32 @@ class SessionScreen(Screen):
         except Exception:
             pass
 
+    def _side_content_width(self):
+        """Width of the sidebar text area, used to truncate without overlap."""
+        try:
+            terminal_width = self.app.size.width
+        except Exception:
+            terminal_width = 0
+        if not terminal_width:
+            return 26
+        sidebar_width = min(max(int(terminal_width * 0.24), 30), 38)
+        # 1 column border-left + 1 column scrollbar when it appears.
+        return max(12, sidebar_width - 2)
+
     def _metric(self, label, value):
-        """Label (dim) left, number (white) right-aligned in a fixed column."""
+        """Label (dim) left, value (white) right-aligned, both truncated.
+
+        The columns adapt to the sidebar width so long labels/values end in
+        "..." instead of wrapping or overlapping.
+        """
+        room = self._side_content_width()
+        label_room = min(16, max(8, room - 10))
+        value_room = max(4, room - label_room)
+        label = terminal.cut(str(label), label_room)
+        value = terminal.cut(str(value), value_room)
         out = Text()
-        out.append(label.ljust(16), style="dim")
-        out.append(str(value).rjust(10), style="white")
+        out.append(label.ljust(label_room), style="dim")
+        out.append(value.rjust(value_room), style="white")
         return out
 
     def _build_context(self, total_tokens, percent):
@@ -1023,6 +1070,8 @@ class SessionScreen(Screen):
         out.append("Steps this session", style="dim")
         out.append("\n\n")
         items = list(steps.items())
+        room = self._side_content_width()
+        model_room = max(8, room - 6)
         for index, (name, count) in enumerate(items):
             record = used_by_provider.get(name, {})
             model = record.get("last_model") or self.app.model_used or "?"
@@ -1031,16 +1080,14 @@ class SessionScreen(Screen):
                 name = real
             out.append(self._provider_name(name), style="bold white")
             out.append("\n")
-            out.append("  " + terminal.cut(str(model), 20), style="dim")
-            out.append("  ")
+            out.append("  " + terminal.cut(str(model), model_room), style="dim")
             out.append(str(count).rjust(4), style="white")
-            out.append("  calls")
             if index < len(items) - 1:
-                out.append("\n\n")
+                out.append("\n")
         return out
 
     def _build_ai(self):
-        """Existing Exposure data kept in a small section above Balance."""
+        """Existing Vex CLI data kept in a small section above Balance."""
         out = Text()
         rows = [
             ("AI name", getattr(self.app, "brain_name", "AUTO")),
@@ -1078,8 +1125,9 @@ class SessionScreen(Screen):
         except Exception:
             pass
         try:
-            self.query_one("#side-project", Static).update(path)
-            self._side_cache["#side-project"] = path
+            shown = terminal.cut(path, self._side_content_width())
+            self.query_one("#side-project", Static).update(shown)
+            self._side_cache["#side-project"] = shown
         except Exception:
             pass
 

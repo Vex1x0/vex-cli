@@ -11,14 +11,14 @@ from helpers import isolated_memory  # noqa: E402
 
 async def menu_test():
     from core import load_config
-    from ui.app import ExposureApp
+    from ui.app import VexApp
     from ui.command_palette import ListMenuScreen
     from ui.session_screen import SessionScreen
 
     with tempfile.TemporaryDirectory() as folder:
         isolated_memory(folder)
         config = load_config()
-        app = ExposureApp(config, folder)
+        app = VexApp(config, folder)
         picked = []
         app.select_model = lambda value: picked.append(value)
         async with app.run_test(size=(120, 40)) as pilot:

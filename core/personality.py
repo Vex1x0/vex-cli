@@ -2,7 +2,7 @@
 
 Add a new file (for example testmode.md) and it shows up in
 Ctrl+P > Switch personality after Reload behavior. The chosen mode is saved
-as "personality = <name>" in EXPOSURE.md and its text is added to the
+as "personality = <name>" in VEX_CLI.md and its text is added to the
 system prompt, so the next message already uses the new tone.
 """
 import os
@@ -65,7 +65,7 @@ def get(name):
 
 
 def current():
-    """The personality saved in EXPOSURE.md (normal when it is missing)."""
+    """The personality saved in VEX_CLI.md (normal when it is missing)."""
     data = get(behavior.personality_name())
     if data is not None:
         return data

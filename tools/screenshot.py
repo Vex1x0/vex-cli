@@ -27,7 +27,7 @@ def capture(path=None):
     if not path:
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
         path = os.path.join(tempfile.gettempdir(),
-                            f"exposure-screen-{stamp}.png")
+                            f"vex-cli-screen-{stamp}.png")
     path = os.path.abspath(path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     safe = path.replace("'", "''")

@@ -1,4 +1,4 @@
-"""P7 FINAL VERIFY: exposure runs, chat, image, diff, undo, git, editor."""
+"""P7 FINAL VERIFY: Vex-CLI runs, chat, image, diff, undo, git, editor."""
 import asyncio
 import os
 import sys
@@ -28,10 +28,10 @@ class Sink:
 
 async def app_smoke(folder):
     from core import load_config
-    from ui.app import ExposureApp
+    from ui.app import VexApp
     from ui.home_screen import HomeScreen
 
-    app = ExposureApp(load_config(), folder)
+    app = VexApp(load_config(), folder)
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.pause()
         assert isinstance(app.screen, HomeScreen)
@@ -61,7 +61,7 @@ def main():
         permissions._mode = None
         permissions.set_mode("full")
 
-        # 1. exposure runs (Textual app, home screen, chat, Ctrl+P)
+        # 1. Vex-CLI runs (Textual app, home screen, chat, Ctrl+P)
         asyncio.run(app_smoke(workspace))
 
         # 2. chat through the brain with a stub provider
@@ -69,7 +69,7 @@ def main():
         terminal.set_sink(sink)
         original_ask = brain.provider_ask
         brain.provider_ask = lambda messages, config, on_delta=None: (
-            "Hello from Exposure.", "stub-model")
+            "Hello from Vex CLI.", "stub-model")
         try:
             state = {"config": load_config(), "history": [],
                      "workspace": workspace}
@@ -77,7 +77,7 @@ def main():
         finally:
             brain.provider_ask = original_ask
             terminal.set_sink(None)
-        assert any("Hello from Exposure." in line for line in sink.lines), \
+        assert any("Hello from Vex CLI." in line for line in sink.lines), \
             sink.lines
         assert state["history"] and "hello" in str(state["history"][0])
 

@@ -97,7 +97,7 @@ def palette_items(data, agent=False, permission="ask", account="OFF"):
         ("Thinking mode", "thinking"),
         ("Fast mode", "fast"),
         (f"Agent mode: {_flag(agent)}", "agent"),
-        ("Open EXPOSURE.md", "open_behavior"),
+        ("Open VEX_CLI.md", "open_behavior"),
         ("Reload behavior", "reload_behavior"),
         (f"Guardrail: {_flag(data.get('guardrail'))}", "guardrail"),
         (f"Confirm write: {_flag(data.get('confirm_write'))}", "confirm_write"),

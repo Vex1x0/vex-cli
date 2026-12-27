@@ -1,5 +1,5 @@
 # Creator
-Exposure Code Alpha
+Vex CLI Alpha
 Built by curiosity, powered by AI.
 Created by Alief, 18, passionate in IT field.
 Birthday: November, turned 18 in 2026.

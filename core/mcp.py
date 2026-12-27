@@ -84,7 +84,7 @@ class MCPServer:
             self.request("initialize", {
                 "protocolVersion": PROTOCOL_VERSION,
                 "capabilities": {},
-                "clientInfo": {"name": "exposure-code", "version": "1.0"},
+                "clientInfo": {"name": "vex-cli", "version": "1.0"},
             })
             self.notify("notifications/initialized")
             result = self.request("tools/list", {})

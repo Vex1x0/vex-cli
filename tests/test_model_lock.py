@@ -30,7 +30,7 @@ async def run():
     from core import behavior, load_config, model_select
     from providers import cloudflare, groq, openrouter
     from ui import app as app_module
-    from ui.app import ExposureApp
+    from ui.app import VexApp
     from ui.session_screen import SessionScreen
 
     calls = []
@@ -59,7 +59,7 @@ async def run():
         isolated_memory(folder)
         workspace = os.path.join(folder, "work")
         os.makedirs(workspace)
-        app = ExposureApp(load_config(), workspace)
+        app = VexApp(load_config(), workspace)
         app_module.save_config = lambda cfg: None
 
         async with app.run_test(size=(140, 45)) as pilot:

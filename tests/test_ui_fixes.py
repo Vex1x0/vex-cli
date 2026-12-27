@@ -27,7 +27,7 @@ async def run():
 
     from core import load_config, model_select
     from ui import app as app_module
-    from ui.app import ExposureApp
+    from ui.app import VexApp
     from ui.command_palette import CommandPaletteScreen
     from ui.session_screen import SessionScreen, SlashInput
 
@@ -42,7 +42,7 @@ async def run():
         copied = []
         app_module.clipboard.set_text = lambda text: copied.append(text)
 
-        app = ExposureApp(load_config(), workspace)
+        app = VexApp(load_config(), workspace)
         async with app.run_test(size=(140, 45)) as pilot:
             await pilot.pause()
             app.push_screen(SessionScreen())

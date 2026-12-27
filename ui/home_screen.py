@@ -1,4 +1,4 @@
-﻿"""Screen 1: HOME - logo, input, quick buttons and build line."""
+"""Screen 1: HOME - logo, input, quick buttons and build line."""
 import os
 from functools import partial
 
@@ -101,16 +101,14 @@ class HomeScreen(Screen):
     def compose(self):
         with Vertical(classes="home-wrap"):
             yield Static("", id="home-logo", classes="logo")
-            yield Static(SUBTITLE, classes="home-tagline")
             with Horizontal(classes="home-center"):
                 yield Input(
-                    placeholder="Type what you want to do in plain words...",
+                    placeholder="Ask anything…  / for commands",
                     id="home-input",
                     classes="home-input",
                 )
-            yield Static(
-                "Type a message and press Enter, or click a button.",
-                classes="home-help")
+            yield Static("Press Enter or click a button.",
+                         classes="home-help")
             with Horizontal(classes="quick-row"):
                 for label, key in QUICK_BUTTONS:
                     yield ClickRow(
@@ -179,7 +177,7 @@ class HomeScreen(Screen):
                 self._update_status = "Update available: " + str(
                     result.get("latest") or "")
             else:
-                self._update_status = "You are on the latest version"
+                self._update_status = ""
         except Exception:
             self._update_status = ""
         self.app.call_from_thread(self._refresh_build_line)
@@ -189,7 +187,7 @@ class HomeScreen(Screen):
             widget = self.query_one("#home-build", Static)
         except Exception:
             return
-        lines = ["Alpha " + self._version] if self._version else ["Alpha 1.3"]
+        lines = ["Version 1.3.2"]
         if not self._hide_update_line and self._update_status:
             lines.append(self._update_status)
         widget.update("\n".join(lines))

@@ -1,4 +1,4 @@
-"""Personality modes: files, selection, EXPOSURE.md save and prompt injection."""
+"""Personality modes: files, selection, VEX_CLI.md save and prompt injection."""
 import os
 import sys
 import tempfile
@@ -35,7 +35,7 @@ def main():
         # Default is normal.
         assert personality.current()["key"] == "normal"
 
-        # Switch to teacher: saved in EXPOSURE.md, used by the prompt.
+        # Switch to teacher: saved in VEX_CLI.md, used by the prompt.
         assert behavior.set_personality("teacher")
         assert behavior.personality_name() == "teacher"
         assert personality.current()["name"] == "Teacher"

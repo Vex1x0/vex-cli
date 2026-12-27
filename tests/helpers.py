@@ -10,7 +10,7 @@ def isolated_memory(folder):
     core.CONFIG_FILE = os.path.join(folder, "config.json")
 
     behavior._cache = None
-    # Do not read the developer's own EXPOSURE.md (personality/settings).
+    # Do not read the developer's own VEX_CLI.md (personality/settings).
     behavior.BASE_DIR = folder
     memory.MEMORY_DIR = folder
     memory.HISTORY_FILE = os.path.join(folder, "history.json")

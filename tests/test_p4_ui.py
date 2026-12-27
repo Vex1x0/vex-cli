@@ -16,7 +16,7 @@ def content_text(widget):
 
 async def ui_test(folder):
     from core import load_config, permissions
-    from ui.app import ExposureApp
+    from ui.app import VexApp
     from ui.command_palette import CommandPaletteScreen
     from ui.session_screen import SessionScreen
 
@@ -24,7 +24,7 @@ async def ui_test(folder):
     permissions.set_mode("ask")
     cfg = load_config()
     cfg["theme"] = "Tokyo Night"
-    app = ExposureApp(cfg, folder)
+    app = VexApp(cfg, folder)
     async with app.run_test(size=(120, 40)) as pilot:
         await pilot.pause()
         items = dict((key, label) for label, key in app.palette_items())

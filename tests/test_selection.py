@@ -25,7 +25,7 @@ def lines_of(log):
 async def run():
     from core import load_config
     from ui import app as app_module
-    from ui.app import ExposureApp
+    from ui.app import VexApp
     from ui.command_palette import CommandPaletteScreen
     from ui.session_screen import ChatLog, SessionScreen
 
@@ -37,7 +37,7 @@ async def run():
         copied = []
         app_module.clipboard.set_text = lambda text: copied.append(text)
 
-        app = ExposureApp(load_config(), workspace)
+        app = VexApp(load_config(), workspace)
         async with app.run_test(size=(140, 45)) as pilot:
             await pilot.pause()
             app.push_screen(SessionScreen())
@@ -55,7 +55,7 @@ async def run():
             await pilot.pause()
             assert screen.selection_style.bgcolor == Color.parse("#00ff66"), \
                 screen.selection_style
-            app.apply_theme("Exposure")
+            app.apply_theme("Vex Classic")
             await pilot.pause()
             print("PROOF theme highlight + chat-only select: PASS")
 
@@ -75,7 +75,7 @@ async def run():
             print("PROOF sidebar is not selectable: PASS")
 
             screen.add_message("YOU", "alpha beta gamma delta")
-            screen.add_message("EXPOSURE", "one\ntwo\nthree")
+            screen.add_message("VEX CLI", "one\ntwo\nthree")
             await pilot.pause()
 
             rows = lines_of(log)
@@ -95,7 +95,7 @@ async def run():
             print(f"PROOF user text: PASS  selected={len(selected)} "
                   f"copied={len(app.clipboard)}")
 
-            # --- select ONE word from an EXPOSURE AI message --------------
+            # --- select ONE word from an VEX CLI AI message --------------
             y_two = next(i for i, text in enumerate(lines_of(log))
                          if text == "two")
             await drag(pilot, log, (0, y_two), (3, y_two))

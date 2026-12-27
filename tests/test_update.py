@@ -12,7 +12,7 @@ from core import updater  # noqa: E402
 def main():
     # Central source of truth for the version: pyproject.toml (1.3).
     current = updater.read_local_version()
-    assert current == "1.3", current
+    assert current == "1.3.2", current
 
     # 1. No update available: local == latest -> "You are on the latest version".
     with patch.object(updater, "read_local_version", return_value="1.3"), \

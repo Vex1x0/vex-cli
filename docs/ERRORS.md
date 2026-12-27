@@ -1,4 +1,4 @@
-# ERROR REFERENCE - EXPOSURE CODE
+# ERROR REFERENCE - VEX CLI
 
 Every error is also saved in `logs/error.log` (rotated at 1 MB, keeps
 `error.log.1` .. `error.log.3`). The latest provider problem is shown in the
@@ -10,7 +10,7 @@ chat and in the sidebar (`BRAIN`, `USAGE`).
 | Code | Shown as | Meaning | What to do |
 | --- | --- | --- | --- |
 | 400 | HTTP 400 bad request | The request was malformed (often a model that cannot handle the message format). | Try another model (`/model`), or send a shorter message. |
-| 401 | HTTP 401 key invalid | The API key is wrong or expired. | Check the key in `~/.exposure/.env`. Cloudflare needs `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`. |
+| 401 | HTTP 401 key invalid | The API key is wrong or expired. | Check the key in `~/.vex-cli/.env`. Cloudflare needs `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`. |
 | 402 | HTTP 402 payment required | Out of credits / paid plan needed. | Top up the provider account or use another provider. Shown as `SKIP 402`. |
 | 403 | HTTP 403 forbidden | The key is valid but not allowed (region, model access). | Check the provider dashboard, or use another provider. |
 | 404 | HTTP 404 not found | The model name does not exist anymore. | Edit the `models` list in `config.json`. |
@@ -22,7 +22,7 @@ chat and in the sidebar (`BRAIN`, `USAGE`).
 
 | Message | Meaning | What to do |
 | --- | --- | --- |
-| `GROQ SKIP: missing GROQ_API_KEY` | No key for that provider. | Add it to `~/.exposure/.env` or ignore it (other providers continue). |
+| `GROQ SKIP: missing GROQ_API_KEY` | No key for that provider. | Add it to `~/.vex-cli/.env` or ignore it (other providers continue). |
 | `CLOUDFLARE SKIP: missing CLOUDFLARE_ACCOUNT_ID` / `..._API_TOKEN` | Same for Cloudflare. | Add both values. |
 | `<PROVIDER> SKIP: HTTP 401 key invalid` | Bad key (warned once per run). | Fix the key. |
 | `<PROVIDER> SKIP 402` | No credits. | Top up or switch. |
@@ -33,7 +33,7 @@ chat and in the sidebar (`BRAIN`, `USAGE`).
 | `<PROVIDER>: bad JSON` | The response was not valid JSON. | Usually temporary - try again. |
 | `All models failed. Last error: ...` | Every model of that provider failed. | See the last error, details in `logs/error.log`. |
 | `All providers failed. Last error: ...` | Every provider failed. | Wait a minute and retry, check keys. |
-| `No API key. Add OPENROUTER_API_KEY=... to the .env file.` | Nothing loaded from `.env`. | Check `C:\Users\Rosnina80\.exposure\.env`. |
+| `No API key. Add OPENROUTER_API_KEY=... to the .env file.` | Nothing loaded from `.env`. | Check `%USERPROFILE%\.vex-cli\.env`. |
 
 `FALLBACK: GROQ` in the sidebar is not an error: it means the locked provider
 failed temporarily (429/5xx/timeout) and another one answered this time. The
@@ -86,7 +86,7 @@ A broken `config.json` never crashes the app: each bad value is logged
 Fix the value in `config.json` (types: text, number, list of model names).
 
 Behavior switches (Guardrail, Confirm write, Auto fix, Auto switch,
-personality) live in `EXPOSURE.md` - see `Ctrl+P` for their current state.
+personality) live in `VEX_CLI.md` - see `Ctrl+P` for their current state.
 
 ## 7. Where to look
 

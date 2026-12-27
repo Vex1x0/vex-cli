@@ -7,9 +7,9 @@ from datetime import datetime
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG_FILE = os.path.join(BASE_DIR, "config.json")
 # The project .env is still supported, but the safe place (outside Dropbox)
-# is ~/.exposure/.env. EXPOSURE_ENV_FILE can point anywhere.
+# is ~/.vex-cli/.env. VEX_ENV_FILE can point anywhere.
 ENV_FILE = os.path.join(BASE_DIR, ".env")
-HOME_ENV_FILE = os.path.join(os.path.expanduser("~"), ".exposure", ".env")
+HOME_ENV_FILE = os.path.join(os.path.expanduser("~"), ".vex-cli", ".env")
 LOG_FILE = os.path.join(BASE_DIR, "logs", "error.log")
 LOG_MAX_BYTES = 1_000_000  # error.log is rotated after 1 MB
 LOG_KEEP = 3              # error.log.1 .. error.log.3 are kept
@@ -40,7 +40,7 @@ DEFAULT_CONFIG = {
     "max_rounds": 6,
     "stream": True,
     "agent": False,
-    "theme": "Tokyo Night",
+    "theme": "Vex Graphite",
 }
 
 
@@ -142,12 +142,15 @@ def save_config(config: dict) -> None:
 def env_file() -> str:
     """Where the .env file is.
 
-    Order: EXPOSURE_ENV_FILE, then ~/.exposure/.env (outside Dropbox),
-    then the old project folder .env.
+    Order: VEX_ENV_FILE, then the project folder .env (so a .env
+    beside the project root is used no matter where the CLI is run
+    from), then ~/.vex-cli/.env (outside Dropbox).
     """
-    override = os.environ.get("EXPOSURE_ENV_FILE", "").strip()
+    override = os.environ.get("VEX_ENV_FILE", "").strip()
     if override:
         return os.path.expanduser(override)
+    if os.path.isfile(ENV_FILE):
+        return ENV_FILE
     if os.path.isfile(HOME_ENV_FILE):
         return HOME_ENV_FILE
     return ENV_FILE

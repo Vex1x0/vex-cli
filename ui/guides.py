@@ -13,7 +13,7 @@ GUIDES = {
             "Click 'Choose a model' below.",
             "Click the model you want in the list.",
             "Your choice is saved and stays locked after a restart. "
-            "Pick 'Auto (pick for me)' to let EXPOSURE choose for you.",
+            "Pick 'Auto (pick for me)' to let VEX CLI choose for you.",
         ),
         "examples": (
             "Use a vision model when you paste a picture.",
@@ -30,7 +30,7 @@ GUIDES = {
         "steps": (
             "Click 'Choose a style' below.",
             "Click one of the style names in the list.",
-            "The new style is saved in EXPOSURE.md and used right away.",
+            "The new style is saved in VEX_CLI.md and used right away.",
         ),
         "examples": (
             "Teacher explains things step by step for beginners.",
@@ -66,7 +66,7 @@ GUIDES = {
     "mcp": {
         "title": "MCP servers (extra tools)",
         "what": "MCP (Model Context Protocol) lets you connect extra tool "
-                "servers. EXPOSURE shows each server's status and the "
+                "servers. VEX CLI shows each server's status and the "
                 "tools it offers. It is discovery only: no tool is ever "
                 "called for you.",
         "steps": (
@@ -116,7 +116,7 @@ GUIDES = {
     },
     "status": {
         "title": "Status",
-        "what": "Show what EXPOSURE is doing right now: active chat, "
+        "what": "Show what VEX CLI is doing right now: active chat, "
                 "model, mode, folder and token use.",
         "steps": (
             "Click 'Show status' below to open the summary.",
@@ -134,7 +134,7 @@ GUIDES = {
         "steps": (
             "Click 'Pick a theme' below.",
             "Click the theme name in the list.",
-            "The choice is saved and restored next time you open EXPOSURE.",
+            "The choice is saved and restored next time you open VEX CLI.",
         ),
         "examples": ("Tokyo Night for daily use.", "Matrix for a green neon look."),
         "command": "Ctrl+P > Switch theme",
@@ -255,7 +255,7 @@ GUIDES = {
     },
     "memory": {
         "title": "Show project memory",
-        "what": "Notes EXPOSURE keeps about this project, so it remembers "
+        "what": "Notes VEX CLI keeps about this project, so it remembers "
                 "your decisions across sessions.",
         "steps": (
             "Click 'Show memory' below, or type /memory.",
@@ -278,29 +278,29 @@ GUIDES = {
         "action": "Export this chat",
     },
     "open_behavior": {
-        "title": "Open EXPOSURE.md (AI rules)",
+        "title": "Open VEX_CLI.md (AI rules)",
         "what": "Open the file that tells the AI how to behave. You can add "
                 "your own rules in plain words.",
         "steps": (
-            "Click 'Open EXPOSURE.md' below.",
+            "Click 'Open VEX_CLI.md' below.",
             "Edit the file in your text editor and save it.",
             "Go back to Commands and click 'Reload behavior' to apply it.",
         ),
         "examples": ("Add under '## Instructions': Always answer in Indonesian.",),
-        "command": "EXPOSURE.md",
-        "action": "Open EXPOSURE.md",
+        "command": "VEX_CLI.md",
+        "action": "Open VEX_CLI.md",
     },
     "reload_behavior": {
         "title": "Reload behavior",
-        "what": "Read EXPOSURE.md again after you changed it, so the AI "
+        "what": "Read VEX_CLI.md again after you changed it, so the AI "
                 "uses your new rules without restarting.",
         "steps": (
-            "Edit and save EXPOSURE.md first.",
+            "Edit and save VEX_CLI.md first.",
             "Click 'Reload behavior' below.",
             "The new rules are active right away.",
         ),
         "examples": ("Use after changing Guardrail, Confirm write or your rules.",),
-        "command": "EXPOSURE.md",
+        "command": "VEX_CLI.md",
         "action": "Reload behavior",
     },
     "guardrail": {
@@ -309,10 +309,10 @@ GUIDES = {
                 "permission before they run.",
         "steps": (
             "Click the button below to turn it ON or OFF.",
-            "The choice is saved in EXPOSURE.md right away.",
+            "The choice is saved in VEX_CLI.md right away.",
         ),
         "examples": ("Keep it ON when you are new to coding.",),
-        "command": "EXPOSURE.md",
+        "command": "VEX_CLI.md",
         "toggle": True,
     },
     "confirm_write": {
@@ -321,10 +321,10 @@ GUIDES = {
                 "file. You always see what will change first.",
         "steps": (
             "Click the button below to turn it ON or OFF.",
-            "The choice is saved in EXPOSURE.md right away.",
+            "The choice is saved in VEX_CLI.md right away.",
         ),
         "examples": ("Keep it ON to stay in control of your files.",),
-        "command": "EXPOSURE.md",
+        "command": "VEX_CLI.md",
         "toggle": True,
     },
     "auto_fix": {
@@ -333,22 +333,22 @@ GUIDES = {
                 "or command, fixes the code and tries again (up to 3 times).",
         "steps": (
             "Click the button below to turn it ON or OFF.",
-            "The choice is saved in EXPOSURE.md right away.",
+            "The choice is saved in VEX_CLI.md right away.",
         ),
         "examples": ("Great for coding tasks with tests.",),
-        "command": "EXPOSURE.md",
+        "command": "VEX_CLI.md",
         "toggle": True,
     },
     "auto_switch": {
         "title": "Auto switch (auto model pick)",
-        "what": "When ON, EXPOSURE picks a model for each message by "
+        "what": "When ON, VEX CLI picks a model for each message by "
                 "itself. When OFF, the locked model is always used.",
         "steps": (
             "Click the button below to turn it ON or OFF.",
-            "The choice is saved in EXPOSURE.md right away.",
+            "The choice is saved in VEX_CLI.md right away.",
         ),
-        "examples": ("Turn ON to let EXPOSURE choose the best model.",),
-        "command": "EXPOSURE.md",
+        "examples": ("Turn ON to let VEX CLI choose the best model.",),
+        "command": "VEX_CLI.md",
         "toggle": True,
     },
     "open_folder": {

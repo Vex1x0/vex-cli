@@ -1,4 +1,4 @@
-"""UI upgrade: Tokyo Night default, clickable buttons and command context."""
+"""UI upgrade: Vex Graphite default, clickable buttons and command context."""
 import asyncio
 import os
 import sys
@@ -14,7 +14,7 @@ async def run():
 
     from core import behavior, load_config
     from ui import app as app_module
-    from ui.app import ExposureApp
+    from ui.app import VexApp
     from ui.command_palette import (
         CommandPaletteScreen,
         ConfirmScreen,
@@ -30,7 +30,7 @@ async def run():
         app_module.save_config = lambda cfg: None
         cfg = load_config()
         cfg["theme"] = "Tokyo Night"
-        app = ExposureApp(cfg, workspace)
+        app = VexApp(cfg, workspace)
         assert app.theme_name == "Tokyo Night", app.theme_name
 
         async with app.run_test(size=(140, 45)) as pilot:

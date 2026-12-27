@@ -1,12 +1,12 @@
 """AI providers and the fallback order.
 
-Order: Groq, Cloudflare, OpenRouter.
+Order: Groq, Cloudflare, OpenRouter, OpenCode Zen.
 A manual /model choice is tried first, then the normal order.
 """
 import time
 
 from core import log_error, memory
-from providers import cloudflare, common, groq, openrouter
+from providers import cloudflare, common, groq, openrouter, zen
 from providers.common import ProviderError, ProviderSkip
 from ui import terminal
 
@@ -14,6 +14,7 @@ ORDER = [
     ("GROQ", groq),
     ("CLOUDFLARE", cloudflare),
     ("OPENROUTER", openrouter),
+    (zen.NAME, zen),
 ]
 
 _WARNED = set()
@@ -45,6 +46,9 @@ def set_last_provider(name):
 
 
 def _order(config):
+    if config.get("zen_auto_free"):
+        # Auto Free stays on OpenCode Zen free models only; never paid models.
+        return [(zen.NAME, zen)]
     order = list(ORDER)
     manual = str(config.get("provider", "")).upper()
     if manual and manual != "AUTO":
@@ -72,6 +76,16 @@ def catalog(config):
         ("CLOUDFLARE", list(cloudflare.MODELS)),
         ("OPENROUTER", openrouter_models(config)),
     ]
+
+
+def catalog_entries(config):
+    """Menu entries as (provider, model, badge); includes live OpenCode Zen."""
+    entries = []
+    for provider, names in catalog(config):
+        entries.extend((provider, name, "") for name in names)
+    for model in zen.model_ids(config):
+        entries.append((zen.NAME, model, zen.badge(model)))
+    return entries
 
 
 def _short_failure(name, reason):

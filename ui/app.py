@@ -1,4 +1,4 @@
-"""Textual app controller for EXPOSURE CODE.
+"""Textual app controller for VEX CLI.
 
 Brain, OpenRouter, tools and memory stay unchanged. This module only wires
 their existing terminal output into the Textual screens.
@@ -34,7 +34,7 @@ from core import (
     workspace,
 )
 from core.updater import read_local_version
-from providers import catalog, last_provider, openrouter, set_last_provider
+from providers import catalog_entries, last_provider, openrouter, set_last_provider
 from tools import get_root, screenshot, set_root
 from ui import clipboard, command_palette, terminal
 from ui.command_palette import (
@@ -52,12 +52,14 @@ from ui.session_screen import SessionScreen, image_path
 ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 
 # name, CSS class, background, accent, text, grey
-# Tokyo Night is the default theme (the base stylesheet matches it).
-DEFAULT_THEME = "Tokyo Night"
+# Vex Graphite is the default theme (the base stylesheet matches it).
+DEFAULT_THEME = "Vex Graphite"
 THEMES = [
+    {"name": "Vex Graphite", "css": "theme-vex", "bg": "#0e0e10",
+     "accent": "#b4a1ff", "text": "#e8e6e3", "grey": "#8b8992"},
     {"name": "Tokyo Night", "css": "theme-tokyo-night", "bg": "#1a1b26",
      "accent": "#7aa2f7", "text": "#c0caf5", "grey": "#9aa5ce"},
-    {"name": "Exposure", "css": "theme-exposure", "bg": "#0a0a0a",
+    {"name": "Vex Classic", "css": "theme-vex-classic", "bg": "#0a0a0a",
      "accent": "#ffd400", "text": "#ffffff", "grey": "#888888"},
     {"name": "Hacker", "css": "theme-hacker", "bg": "#050505",
      "accent": "#00ff66", "text": "#ccffcc", "grey": "#557755"},
@@ -91,7 +93,7 @@ THEMES = [
 
 
 def find_theme(name):
-    """Theme by name, ignoring case. Default is Tokyo Night."""
+    """Theme by name, ignoring case. Default is Vex Graphite."""
     wanted = str(name or "").strip().lower()
     for theme in THEMES:
         if theme["name"].lower() == wanted:
@@ -99,7 +101,7 @@ def find_theme(name):
     return THEMES[0]
 
 
-class ExposureApp(App):
+class VexApp(App):
     """Main app: Home, command popup and Session chat."""
 
     CSS_PATH = "style.tcss"
@@ -180,7 +182,7 @@ class ExposureApp(App):
             out.append("\n")
         out.append("up/down select | enter open | click a command | esc close", style=grey)
         out.append("\n\n")
-        out.append("Exposure Code Alpha\n", style=f"bold {accent}")
+        out.append("Vex CLI Alpha\n", style=f"bold {accent}")
         out.append("Created by Alief, 18, passionate in IT field\n", style=grey)
         out.append("© 2026 Alief | GitHub: khai88078-byte\n", style=grey)
         out.append("Alpha version. Expect bugs.", style=grey)
@@ -349,7 +351,7 @@ class ExposureApp(App):
         screen = self._session_screen()
         if screen:
             screen.clear_stream()
-            screen.add_message("EXPOSURE", text)
+            screen.add_message("VEX CLI", text)
 
     def _append_delta(self, text):
         """A streamed piece: show it while the spinner timer keeps running."""
@@ -853,13 +855,19 @@ class ExposureApp(App):
         """The same model list as before, with the current model marked."""
         items = []
         current = self.model_used or self.state["config"].get("model")
-        for provider, models in catalog(self.state["config"]):
-            for model in models:
-                text = f"{provider} | {model}"
-                if model == current:
-                    text = "* " + text
-                items.append((text, (provider, model)))
-        menu = ListMenuScreen(items, breadcrumb="Commands > Model > Switch model")
+        for provider, model, badge in catalog_entries(self.state["config"]):
+            text = f"{provider} | {model}"
+            if badge:
+                text += f" [{badge}]"
+            if model == current:
+                text = "* " + text
+            items.append((text, (provider, model)))
+        zen_items = [e for e in catalog_entries(self.state["config"])
+                     if e[0] == "OPENCODE_ZEN"]
+        free = sum(1 for e in zen_items if e[2] == "FREE")
+        count_line = (f"OpenCode Zen: {len(zen_items)} models fetched "
+                      f"({free} FREE, {len(zen_items) - free} PAID) | type to search")
+        menu = ListMenuScreen(items, breadcrumb=count_line)
         menu.TITLE = "SWITCH MODEL"
         self.push_screen(menu, partial(self._model_menu_result, category))
 
@@ -927,12 +935,12 @@ class ExposureApp(App):
                 self._status_line(f"Theme: {name}")
             self._menu_back_to(category)
 
-    # ---- EXPOSURE.md behavior ---------------------------------------------------
+    # ---- VEX_CLI.md behavior ---------------------------------------------------
 
     def open_behavior_file(self):
-        """Open EXPOSURE.md in the system editor (created if missing)."""
+        """Open VEX_CLI.md in the system editor (created if missing)."""
         file = behavior.ensure_template()
-        self._status_line(f"EXPOSURE.md: {file}")
+        self._status_line(f"VEX_CLI.md: {file}")
         try:
             if os.name == "nt":
                 os.startfile(file)  # type: ignore[attr-defined]
@@ -949,7 +957,7 @@ class ExposureApp(App):
     def toggle_behavior(self, key):
         value = behavior.toggle(key)
         if value is None:
-            self._status_line("ERROR: could not write EXPOSURE.md")
+            self._status_line("ERROR: could not write VEX_CLI.md")
             return
         label = key.replace("_", " ").upper()
         message = f"{label} {'ON' if value else 'OFF'}"
@@ -1000,13 +1008,32 @@ class ExposureApp(App):
             return
         menu = ListMenuScreen(items, breadcrumb="Commands > UI & Theme > Personality")
         menu.TITLE = "SWITCH PERSONALITY"
-        self.push_screen(menu, partial(self._personality_result, category))
+        self.push_screen(menu, self._personality_result)
 
-    def _personality_result(self, name):
-        if not name:
+    def _personality_result(self, *args):
+        """Handle a personality menu result.
+
+        Accepts the selected personality name, a (name, cancelled) pair,
+        or the ListMenuScreen dismiss payload: {"action": "select",
+        "value": name} when a personality was picked, or
+        {"action": "back"} when the menu was cancelled (Esc).
+        """
+        name = None
+        cancelled = False
+        for arg in args:
+            if isinstance(arg, dict):
+                if arg.get("action") == "select" and arg.get("value"):
+                    name = str(arg["value"])
+                else:
+                    cancelled = True
+            elif arg is None or isinstance(arg, bool):
+                cancelled = cancelled or bool(arg)
+            elif isinstance(arg, str) and arg.strip():
+                name = arg.strip()
+        if cancelled or not name:
             return
         if not behavior.set_personality(name):
-            self._status_line("ERROR: could not write EXPOSURE.md")
+            self._status_line("ERROR: could not write VEX_CLI.md")
             return
         message = "PERSONALITY " + personality.display(name).upper()
         self._status_line(message)
@@ -1078,7 +1105,7 @@ class ExposureApp(App):
             f"Behavior: {behavior.summary()}\n"
             f"Permission: {permissions.mode()}\n"
             f"Project memory: {len(project_memory.load())} notes\n"
-            f"EXPOSURE.md: {behavior.path()}"
+            f"VEX_CLI.md: {behavior.path()}"
         )
 
     def _route_slash(self, text):
@@ -1287,7 +1314,7 @@ class ExposureApp(App):
             partial = str(self._stream_text or "").strip()
             if partial:
                 try:
-                    screen.add_message("EXPOSURE", partial)
+                    screen.add_message("VEX CLI", partial)
                 except Exception:
                     pass
             self._stream_text = ""
@@ -1357,4 +1384,4 @@ class TextualSink:
 
 def run_app(config=None, folder=None):
     """Start the Textual interface."""
-    ExposureApp(config=config, folder=folder).run()
+    VexApp(config=config, folder=folder).run()

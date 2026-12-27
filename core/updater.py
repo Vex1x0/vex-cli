@@ -1,4 +1,4 @@
-"""Safe self-update for Vex CLI / Exposure Code.
+"""Safe self-update for Vex CLI / Vex CLI.
 
 Beginner-safe rules:
 - no auto update
