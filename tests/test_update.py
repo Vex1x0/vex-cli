@@ -43,7 +43,7 @@ def main():
     # 3. Offline / GitHub unreachable -> friendly error, app still works.
     with patch.object(updater, "read_local_version", return_value="1.3"), \
             patch.object(updater, "origin_repo",
-                         return_value=("Vex1x0", "exposure-code")), \
+                         return_value=("Vex1x0", "vex-cli")), \
             patch.object(updater, "fetch_latest_version",
                          side_effect=urllib.error.URLError("no network")):
         result = updater.check_for_update()

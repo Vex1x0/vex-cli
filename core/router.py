@@ -31,6 +31,8 @@ from commands.run import cmd_run
 from commands.sessions import cmd_delete, cmd_new, cmd_rename, cmd_sessions, cmd_switch
 from commands.undo import cmd_undo
 from commands.update import cmd_update
+from commands.debug import cmd_debug
+from commands.apikey import cmd_apikey
 from commands.zen_reset import cmd_zenreset
 from core import brain, log_error
 from providers.openrouter import AIError
@@ -77,6 +79,8 @@ COMMANDS = {
     "import": cmd_import,
     "account": cmd_account,
     "zenreset": cmd_zenreset,
+    "debug": cmd_debug,
+    "apikey": cmd_apikey,
 }
 
 

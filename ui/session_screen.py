@@ -14,7 +14,7 @@ from textual.screen import Screen
 from textual.selection import SELECT_ALL, Selection
 from textual.widgets import Input, RichLog, Static
 
-from core import behavior, mcp, memory, personality, save_config
+from core import backups, behavior, mcp, memory, permissions, personality, save_config
 from providers import common
 from ui import clipboard, command_palette, terminal
 from ui.command_palette import ClickRow, ConfirmScreen, TextInputScreen
@@ -403,14 +403,12 @@ class SessionScreen(Screen):
         self._status_started = None
         self._stream_mode = False
         self._side_cache = {}
+        self._tool_pending = None
+        self._tool_group = False
         self._side_color = None
         self._usage_sig = None
         self._usage_obj = None
         self._usage_shown = None
-        self._side_expanded = {"context": True, "token-usage": True,
-                               "models": True, "ai": False,
-                               "indexing": False, "lsp": False,
-                               "memory": False}
         self._sidebar_hidden = False
         self._sidebar_hidden_applied = None
         self._sidebar_temp_visible = None
@@ -430,6 +428,7 @@ class SessionScreen(Screen):
         with Horizontal(classes="tab-bar"):
             yield Horizontal(id="tab-list", classes="tab-list")
             yield TabAdd()
+            yield Static("", id="tab-tok", classes="tab-tok")
 
         with Horizontal(classes="session-main"):
             with Vertical(classes="chat-column"):
@@ -462,59 +461,20 @@ class SessionScreen(Screen):
                     yield Static("", id="status-hint", classes="status-hint")
 
             with Vertical(classes="sidebar"):
-                # Chat title.
                 yield Static("VEX CLI", classes="side-title")
-                yield Static("", id="side-session", classes="side-value")
 
-                # ▼ Context (tokens / percent / spent).
-                yield ClickRow("▼ Context", id="sec-context",
-                               classes="side-section",
-                               on_click=lambda: self._toggle_section("context"))
+                yield Static("Context", classes="side-section")
                 yield Static(id="side-context", classes="side-content")
 
-                # ▼ Token usage (real tracked data only, "-" when unknown).
-                yield ClickRow("▼ Token Usage", id="sec-token-usage",
-                               classes="side-section",
-                               on_click=lambda: self._toggle_section(
-                                   "token-usage"))
-                yield Static(id="side-token-usage", classes="side-content")
+                yield Static("Model", classes="side-section")
+                yield Static(id="side-model", classes="side-content")
 
-                # ▼ Models grouped by provider (steps = times used this session).
-                yield ClickRow("▼ Models", id="sec-models",
-                               classes="side-section",
-                               on_click=lambda: self._toggle_section("models"))
-                yield Static(id="side-models", classes="side-content")
+                yield Static("Modified files", classes="side-section")
+                yield Static(id="side-modified", classes="side-content")
 
-                # Code Indexing (not built in Alpha) - collapsed by default.
-                yield ClickRow("▼ Code Indexing", id="sec-indexing",
-                               classes="side-section",
-                               on_click=lambda: self._toggle_section(
-                                   "indexing"))
-                yield Static("• Disabled", id="side-indexing",
-                             classes="side-content side-dim")
-
-                # LSP (not built in Alpha) - collapsed by default.
-                yield ClickRow("▼ LSP", id="sec-lsp", classes="side-section",
-                               on_click=lambda: self._toggle_section("lsp"))
-                yield Static("• Disabled", id="side-lsp",
-                             classes="side-content side-dim")
-
-                # Memory (not built in Alpha) - collapsed by default.
-                yield ClickRow("▼ Memory", id="sec-memory",
-                               classes="side-section",
-                               on_click=lambda: self._toggle_section(
-                                   "memory"))
-                yield Static("• Disabled", id="side-memory",
-                             classes="side-content side-dim")
-
-                # ▼ AI (existing Vex CLI data) - collapsed by default.
-                yield ClickRow("▼ AI", id="sec-ai", classes="side-section",
-                               on_click=lambda: self._toggle_section("ai"))
-                yield Static(id="side-ai", classes="side-content")
-
-                # Project path (truncated) and version.
-                yield Static("", id="side-project", classes="side-value")
-                yield Static("Version 1.3.2", classes="side-value")
+                # Spacer pushes Version to the fixed bottom of the sidebar.
+                yield Static("", classes="side-spacer")
+                yield Static("", id="side-version", classes="side-value")
 
         with Horizontal(classes="footer"):
             yield Static(self.app.footer_text, classes="footer-left")
@@ -630,8 +590,14 @@ class SessionScreen(Screen):
         app = self.app
         config = app.state["config"]
         provider = str(config.get("provider", "")).upper()
+        if provider in ("", "AUTO"):
+            # Show the provider that actually answered, if any yet.
+            provider = str(getattr(app, "brain_name", "") or "").upper()
         provider_name = {"GROQ": "Groq", "CLOUDFLARE": "Cloudflare",
-                         "OPENROUTER": "OpenRouter"}.get(provider, "Auto")
+                         "OPENROUTER": "OpenRouter", "KILO": "Kilo",
+                         "GOOGLE": "Google", "NVIDIA": "NVIDIA",
+                         "OPENCODE_ZEN": "OpenCode Zen"}.get(
+                             provider, "Auto" if provider in ("", "AUTO") else provider.title())
         model = str(app.model_used or "?")
         if model.endswith(":free"):
             model = model[:-5]
@@ -662,6 +628,7 @@ class SessionScreen(Screen):
         try:
             self.query_one("#status-left", Static).update(left)
             self.query_one("#status-right", Static).update(right)
+            self.query_one("#tab-tok", Static).update(f"Tok · {pct}%")
         except Exception:
             pass
 
@@ -692,41 +659,160 @@ class SessionScreen(Screen):
             self.add_message(message.get("role", ""), message.get("content", ""))
         self.sync_tabs()
 
+    _TOOL_LABELS = {
+        "read": "Read", "list": "List", "search": "Search", "index": "Index",
+        "structure": "Structure", "lint": "Lint", "diff": "Diff",
+        "test": "Test", "run": "Run", "create": "Create", "edit": "Edit",
+        "delete": "Delete", "attached": "Read",
+    }
+
+    def add_tool_start(self, kind, detail=""):
+        """Buffer a tool call; its row is written when it completes."""
+        self._flush_tool("done")
+        label = self._TOOL_LABELS.get(str(kind or "").lower(),
+                                      str(kind or "Tool").capitalize())
+        self._tool_pending = (label, str(detail or "").strip())
+
+    def _flush_tool(self, status="done"):
+        pending = getattr(self, "_tool_pending", None)
+        if not pending:
+            return
+        self._tool_pending = None
+        label, detail = pending
+        log = self.query_one("#chat-log", RichLog)
+        if not getattr(self, "_tool_group", False):
+            log.write(Text(""))
+            self._tool_group = True
+        accent = getattr(self.app, "theme_accent", "#7aa2f7")
+        text_color = getattr(self.app, "theme_text", "#c0caf5")
+        grey = getattr(self.app, "theme_grey", "#9aa5ce")
+        try:
+            room = int(log.region.width) or 72
+        except Exception:
+            room = 72
+        # RichLog rendering wraps at the Rich console width: stay inside it.
+        cap = 0
+        try:
+            cap = int(getattr(getattr(log, "console", None), "width", 0) or 0)
+        except Exception:
+            cap = 0
+        if not cap:
+            try:
+                from rich.console import Console
+                cap = int(Console().width or 0)
+            except Exception:
+                cap = 0
+        if cap:
+            room = min(room, cap)
+        room = max(20, room - 1)
+        status_text = str(status)
+        detail_room = max(8, room - 2 - 10 - 1 - len(status_text))
+        detail = terminal.cut(detail, detail_room)
+        row = Text()
+        row.append("  ")
+        row.append(str(label).ljust(10), style=f"dim {accent}")
+        row.append(detail.ljust(detail_room), style=text_color)
+        if status_text.endswith("failed"):
+            row.append(" " + status_text, style="bold #ff6b6b")
+        elif status_text == "running":
+            row.append(" " + status_text, style="bold #e0a83e")
+        else:
+            row.append(" " + status_text, style=f"dim {grey}")
+        log.write(row)
+
+    def _end_tool_group(self):
+        if getattr(self, "_tool_group", False):
+            self._tool_group = False
+            self.query_one("#chat-log", RichLog).write(Text(""))
+
     def add_message(self, role, text):
         role_text = str(role or "system").upper()
         accent = getattr(self.app, "theme_accent", "#7aa2f7")
         text_color = getattr(self.app, "theme_text", "#c0caf5")
         grey = getattr(self.app, "theme_grey", "#9aa5ce")
-        if role_text == "YOU":
-            label_style = f"bold {accent}"
-        elif role_text == "VEX CLI":
-            label_style = f"bold {text_color}"
-        else:
-            label_style = f"bold {grey}"
-        label = Text(role_text + "\n", style=label_style)
-        body = Text(plain(text), style=grey)
+        self._flush_tool("done")
+        self._end_tool_group()
+        log = self.query_one("#chat-log", RichLog)
+        body = plain(text)
         if role_text in ("USER", "YOU"):
-            label = Text("")
-            body = Text(plain(text),
-                        style=f"bold {accent}")
-        self.query_one("#chat-log", RichLog).write(Text.assemble(label, body, "\n"))
+            # Left purple border, white text on a slightly lighter strip,
+            # blank padding lines inside the block, big gap below.
+            bg = getattr(self.app, "theme_panel", "#17171f") or "#17171f"
+            out = Text()
+            out.append("│\n", style=f"{accent} on {bg}")
+            for line in body.splitlines() or [""]:
+                out.append("│ ", style=f"{accent} on {bg}")
+                out.append(line + "\n", style=f"white on {bg}")
+            out.append("│\n", style=f"{accent} on {bg}")
+            out.append("\n")
+            log.write(out)
+            return
+        if role_text in ("ASSISTANT", "VEX CLI"):
+            # Plain text aligned with user text, small dim model line below.
+            out = Text()
+            for line in body.splitlines() or [""]:
+                out.append("  " + line + "\n", style=text_color)
+            model = str(getattr(self.app, "model_used", "") or "")
+            if model:
+                provider = str(getattr(self.app, "brain_name", "") or "")
+                extra = f"  {model}" + (f" · {provider}" if provider else "")
+                out.append(extra + "\n", style=f"dim {grey}")
+            out.append("\n")
+            log.write(out)
+            return
+        label = Text(role_text + "\n", style=f"bold {grey}")
+        log.write(Text.assemble(label, Text(body, style=grey), "\n"))
 
     def add_status(self, text):
         text = plain(text).strip()
-        if text:
-            accent = getattr(self.app, "theme_accent", "#7aa2f7")
-            text_color = getattr(self.app, "theme_text", "#c0caf5")
-            style = accent if text.startswith(("PLAN", "READ", "EDIT",
-                                               "TEST", "DONE", "LOOP",
-                                               "AUTO FIX", "INDEX", "LINT",
-                                               "STRUCTURE", "DIFF")) \
-                else text_color
-            self.query_one("#chat-log", RichLog).write(Text(text, style=style))
+        if not text:
+            return
+        log = self.query_one("#chat-log", RichLog)
+        # Diff lines (shown before a permission prompt): colored strips.
+        if text.startswith(("---", "+++", "@@")):
+            log.write(Text("  " + text, style="dim"))
+            return
+        if text.startswith("+"):
+            log.write(Text("  " + text, style="#98e6a0 on #0f2417"))
+            return
+        if text.startswith("-"):
+            log.write(Text("  " + text, style="#ff8f8f on #2a1015"))
+            return
+        # Tool completion lines flush the buffered tool row.
+        if "Command ended with exit code" in text:
+            self._flush_tool("1 failed")
+            self._end_tool_group()
+            return
+        if text.startswith("Done (exit code 0)"):
+            self._flush_tool("done")
+            self._end_tool_group()
+            return
+        if re.match(r"^[A-Za-z]+ failed:", text):
+            self._flush_tool("failed")
+            self._end_tool_group()
+            log.write(Text("  " + text, style="#ff8f8f"))
+            return
+        if getattr(self, "_tool_pending", None) and text.startswith(
+                ("Saved:", "Created:", "Cancelled")):
+            self._flush_tool("done")
+            self._end_tool_group()
+            return
+        # Generic status line: flush any pending tool, then plain text.
+        self._flush_tool("done")
+        self._end_tool_group()
+        accent = getattr(self.app, "theme_accent", "#7aa2f7")
+        text_color = getattr(self.app, "theme_text", "#c0caf5")
+        style = accent if text.startswith(("PLAN", "READ", "EDIT",
+                                           "TEST", "DONE", "LOOP",
+                                           "AUTO FIX", "INDEX", "LINT",
+                                           "STRUCTURE", "DIFF")) \
+            else text_color
+        log.write(Text(text, style=style))
 
     def add_step(self, name, detail=""):
-        """One checklist line in agent mode."""
+        # One checklist line in agent mode.
         mark = "[x]" if name == "DONE" else "[>]"
-        line = f"{mark} {name}" + (f"  {detail}" if detail else "")
+        line = f"  {mark} {name}" + (f"  {detail}" if detail else "")
         accent = getattr(self.app, "theme_accent", "#7aa2f7")
         text_color = getattr(self.app, "theme_text", "#c0caf5")
         self.query_one("#chat-log", RichLog).write(
@@ -813,56 +899,44 @@ class SessionScreen(Screen):
         self.stop_thinking()
 
     def refresh_sidebar(self):
-        """Rebuild the Kilo-style sidebar from real tracked data only."""
+        # Rebuild the sidebar from real tracked data only: Context
+        # (tokens / used % / bar / speed), Model (provider / model /
+        # personality), Modified files (pending backups), Version at bottom.
+        # Unavailable values show "--"; no modified files show "None".
         config = self.app.state["config"]
         context_limit = config.get("context_limit", 128000)
         usage = memory.load_usage()
         used_by_provider = usage.get("providers", {})
         total_tokens = 0
+        speed = None
         for record in used_by_provider.values():
             total_tokens += int(record.get("input", 0) or 0)
             total_tokens += int(record.get("output", 0) or 0)
+            if record.get("speed") is not None:
+                speed = record["speed"]
         try:
             percent = min(100, int(round(
                 total_tokens / float(context_limit) * 100)))
         except (TypeError, ValueError, ZeroDivisionError):
             percent = 0
 
-        self._set("#side-session",
-                  terminal.cut(memory.session_name() or "Chat",
-                              self._side_content_width()))
-        self._set("#side-project", terminal.cut(terminal.project_path(), 30))
+        self._set("#side-context",
+                  self._build_context(total_tokens, percent, speed))
+        self._set("#side-model", self._build_model())
+        self._set("#side-modified", self._build_modified())
+        try:
+            from core.updater import read_local_version
+            version = read_local_version() or "--"
+        except Exception:
+            version = "--"
+        self._set("#side-version", f"Version {version}")
 
-        self._set("#side-context", self._build_context(total_tokens, percent))
-        self._set("#side-token-usage",
-                  self._build_token_usage(used_by_provider))
-        self._set("#side-models", self._build_models(used_by_provider))
-        self._set("#side-ai", self._build_ai())
-
-        self._refresh_section_headers()
         self._apply_small_terminal_hide()
-
-        # Show/hide collapsible section content.
-        for section, content_selector in (("context", "#side-context"),
-                                          ("token-usage", "#side-token-usage"),
-                                          ("models", "#side-models"),
-                                          ("indexing", "#side-indexing"),
-                                          ("lsp", "#side-lsp"),
-                                          ("memory", "#side-memory"),
-                                          ("ai", "#side-ai")):
-            try:
-                self.query_one(content_selector, Static).styles.display = \
-                    "block" if self._side_expanded.get(section, True) \
-                    else "none"
-            except Exception:
-                pass
 
         text_color = getattr(self.app, "theme_text", "#c0caf5")
         if self._side_color != text_color:
             self._side_color = text_color
-            for selector in ("#side-context", "#side-token-usage",
-                             "#side-models", "#side-indexing", "#side-lsp",
-                             "#side-memory", "#side-ai"):
+            for selector in ("#side-context", "#side-model", "#side-modified"):
                 try:
                     self.query_one(selector, Static).styles.color = text_color
                 except Exception:
@@ -879,57 +953,24 @@ class SessionScreen(Screen):
         except Exception:
             pass
 
-    def _toggle_section(self, section):
-        """Collapse or expand one ▼ sidebar section."""
-        self._side_expanded[section] = not self._side_expanded.get(section,
-                                                                   True)
-        self._save_side_state()
-        self.refresh_sidebar()
-
     def _load_side_state(self):
-        """Remember sidebar show/hide and collapsed sections across starts."""
+        # Remember sidebar show/hide across starts.
         try:
             config = self.app.state["config"]
             hidden = config.get("sidebar_hidden")
             if isinstance(hidden, bool):
                 self._sidebar_hidden = hidden
-            sections = config.get("sidebar_sections")
-            if isinstance(sections, dict):
-                for key in self._side_expanded:
-                    if key in sections and isinstance(sections[key], bool):
-                        self._side_expanded[key] = sections[key]
         except Exception:
             pass
 
     def _save_side_state(self):
-        """Persist sidebar show/hide and collapsed sections to config.json."""
+        # Persist sidebar show/hide to config.json.
         try:
             config = self.app.state["config"]
             config["sidebar_hidden"] = self._sidebar_hidden
-            config["sidebar_sections"] = dict(self._side_expanded)
             save_config(self.app.state["config"])
         except Exception:
             pass
-
-    SECTION_LABELS = {"context": "Context", "token-usage": "Token Usage",
-                      "models": "Models", "indexing": "Code Indexing",
-                      "lsp": "LSP", "memory": "Memory", "ai": "AI"}
-
-    def _refresh_section_headers(self):
-        """Show ▼ for expanded, ▶ for collapsed section headers."""
-        for section, selector in (("context", "#sec-context"),
-                                  ("token-usage", "#sec-token-usage"),
-                                  ("models", "#sec-models"),
-                                  ("indexing", "#sec-indexing"),
-                                  ("lsp", "#sec-lsp"),
-                                  ("memory", "#sec-memory"),
-                                  ("ai", "#sec-ai")):
-            mark = "▼" if self._side_expanded.get(section, True) else "▶"
-            label = self.SECTION_LABELS.get(section, section.title())
-            try:
-                self.query_one(selector, ClickRow).update(mark + " " + label)
-            except Exception:
-                pass
 
     def _apply_small_terminal_hide(self):
         """Auto-hide the sidebar under 100 columns; respect the remembered
@@ -956,16 +997,17 @@ class SessionScreen(Screen):
             pass
 
     def _side_content_width(self):
-        """Width of the sidebar text area, used to truncate without overlap."""
+        # Width of the sidebar text area, used to truncate without overlap.
+        # Sidebar is 29% of the terminal (see .sidebar in style.tcss):
+        # 1 column border-left + 2+2 padding + 1 column scrollbar reserve.
         try:
             terminal_width = self.app.size.width
         except Exception:
             terminal_width = 0
         if not terminal_width:
-            return 26
-        sidebar_width = min(max(int(terminal_width * 0.24), 30), 38)
-        # 1 column border-left + 1 column scrollbar when it appears.
-        return max(12, sidebar_width - 2)
+            return 30
+        sidebar_width = min(max(int(terminal_width * 0.29), 28), 44)
+        return max(12, sidebar_width - 6)
 
     def _metric(self, label, value):
         """Label (dim) left, value (white) right-aligned, both truncated.
@@ -983,139 +1025,83 @@ class SessionScreen(Screen):
         out.append(value.rjust(value_room), style="white")
         return out
 
-    def _build_context(self, total_tokens, percent):
-        """Context tokens and % used: label left, value right."""
+    def _build_context(self, total_tokens, percent, speed=None):
+        # Tokens / Used % / thin progress bar / Speed; "--" when unavailable.
+        # Blank line above and below the bar.
         out = Text()
-        out.append("Tokens".ljust(16), style="dim")
-        out.append(short_number(total_tokens).rjust(10), style="white")
+        tokens = short_number(total_tokens) if total_tokens > 0 else "--"
+        out.append(self._metric("Tokens", tokens))
         out.append("\n")
-        out.append("Used".ljust(16), style="dim")
-        out.append(f"{percent}%".rjust(10), style="white")
-        out.append("\n")
-        out.append("Spent".ljust(16), style="dim")
-        out.append("-".rjust(10), style="white")
+        out.append(self._metric("Used", f"{percent}%"))
+        out.append("\n\n")
+        room = self._side_content_width()
+        filled = int(round(percent / 100.0 * room)) if room else 0
+        filled = max(0, min(room, filled))
+        out.append("━" * filled, style="white")
+        out.append("─" * (room - filled), style="dim")
+        out.append("\n\n")
+        speed_text = f"{speed} tok/s" if speed is not None else "--"
+        out.append(self._metric("Speed", speed_text))
         return out
 
     PROVIDER_LABEL = {"GROQ": "Groq", "CLOUDFLARE": "Cloudflare",
-                      "OPENROUTER": "OpenRouter"}
+                      "OPENROUTER": "OpenRouter", "KILO": "Kilo",
+                      "GOOGLE": "Google", "NVIDIA": "NVIDIA",
+                      "OPENCODE_ZEN": "OpenCode Zen"}
 
     def _provider_name(self, key):
         return self.PROVIDER_LABEL.get(key, str(key))
 
-    def _fmt_num(self, value, estimated):
-        if value is None or int(value) <= 0:
-            return "-"
-        text = short_number(int(value))
-        return "~" + text if estimated else text
-
-    def _fmt_speed(self, speed):
-        if speed is None:
-            return "-"
-        return f"{speed} tok/s"
-
-    def _cache_rate(self, totals):
-        read = int(totals.get("cache_read", 0) or 0)
-        write = int(totals.get("cache_write", 0) or 0)
-        if read <= 0 and write <= 0:
-            return "-"
-        total = read + write
-        return f"{int(round(read / float(total) * 100))}%"
-
-    def _build_token_usage(self, used_by_provider):
-        """Real per-provider usage from provider API responses.
-
-        Input/output/reasoning/cache read/write come from the API response;
-        when a provider returns none they are estimated locally and shown
-        with a "~" prefix. Cost/spent show "-" (no price table in Alpha).
-        """
-        totals = {"input": 0, "output": 0, "reasoning": 0,
-                  "cache_read": 0, "cache_write": 0}
-        estimated = False
-        speed = None
-        for record in used_by_provider.values():
-            for key in totals:
-                totals[key] += int(record.get(key, 0) or 0)
-            if record.get("estimated"):
-                estimated = True
-            if record.get("speed") is not None:
-                speed = record["speed"]
-        rows = [
-            ("Input", self._fmt_num(totals["input"], estimated)),
-            ("Output", self._fmt_num(totals["output"], estimated)),
-            ("Reasoning", self._fmt_num(totals["reasoning"], estimated)),
-            ("Cache read", self._fmt_num(totals["cache_read"], estimated)),
-            ("Cache write", self._fmt_num(totals["cache_write"], estimated)),
-            ("Cache rate", self._cache_rate(totals)),
-            ("Generation speed", self._fmt_speed(speed)),
-            ("Cost", "-"),
-        ]
-        out = Text()
-        for index, (label, value) in enumerate(rows):
-            out.append(self._metric(label, value))
-            if index < len(rows) - 1:
-                out.append("\n")
-        return out
-
-    def _build_models(self, used_by_provider):
-        """Models grouped by their real provider; steps = calls this session.
-
-        Steps reset on a new session. A @cf/... model is Cloudflare, never
-        Groq.
-        """
-        out = Text()
-        steps = memory.session_steps()
-        if not steps:
-            out.append("-", style="white")
-            return out
-        out.append("Steps this session", style="dim")
-        out.append("\n\n")
-        items = list(steps.items())
-        room = self._side_content_width()
-        model_room = max(8, room - 6)
-        for index, (name, count) in enumerate(items):
-            record = used_by_provider.get(name, {})
-            model = record.get("last_model") or self.app.model_used or "?"
-            real = common.provider_for_model(model)
-            if real and real != name:
-                name = real
-            out.append(self._provider_name(name), style="bold white")
-            out.append("\n")
-            out.append("  " + terminal.cut(str(model), model_room), style="dim")
-            out.append(str(count).rjust(4), style="white")
-            if index < len(items) - 1:
-                out.append("\n")
-        return out
-
-    def _build_ai(self):
-        """Existing Vex CLI data kept in a small section above Balance."""
-        out = Text()
-        rows = [
-            ("AI name", getattr(self.app, "brain_name", "AUTO")),
-            ("Auto model", getattr(self.app, "auto_line", "AUTO")),
-            ("Personality", personality.current().get("name", "Normal").upper()),
-            ("Safe mode", "ON" if behavior.guardrail() else "OFF"),
-            ("Auto matrix", "-"),
-            ("MCP connected", self._mcp_connected_count()),
-            ("Files mode", "-"),
-        ]
-        for index, (label, value) in enumerate(rows):
-            out.append(self._metric(label, value))
-            if index < len(rows) - 1:
-                out.append("\n")
-        return out
-
-    def _mcp_connected_count(self):
-        """Number of enabled MCP servers (real config data, not faked)."""
+    def _build_model(self):
+        # Provider / Model / Personality, all from real current state.
+        config = self.app.state["config"]
+        raw = str(common.LAST_PROVIDER or "").replace("FALLBACK: ", "").strip()
+        if not raw:
+            raw = str(config.get("provider", "")).upper()
+        if raw.upper() in ("", "AUTO"):
+            provider = "--"
+        else:
+            provider = self._provider_name(raw.upper())
+        model = common.LAST_MODEL or str(config.get("model") or "") or "--"
         try:
-            servers = mcp.manager().load_servers() or {}
-            count = 0
-            for name, spec in servers.items():
-                if isinstance(spec, dict) and spec.get("enabled", True) \
-                        is not False:
-                    count += 1
-            return count if count else "-"
+            who = personality.current().get("name", "Normal")
         except Exception:
-            return "-"
+            who = "Normal"
+        rows = [
+            ("Provider", provider),
+            ("Model", model),
+            ("Personality", str(who).upper()),
+        ]
+        out = Text()
+        for index, (label, value) in enumerate(rows):
+            out.append(self._metric(label, value))
+            if index < len(rows) - 1:
+                out.append("\n")
+        return out
+
+    def _build_modified(self):
+        # Files edited in this workspace that can still be undone
+        # (backup index entries) = pending. "None" when there are none.
+        out = Text()
+        paths = []
+        try:
+            root = os.path.realpath(behavior.workspace_root())
+            for item in reversed(backups._load()):
+                if os.path.realpath(str(item.get("workspace", ""))) != root:
+                    continue
+                rel = str(item.get("path", "") or "")
+                if rel and rel not in paths:
+                    paths.append(rel)
+        except Exception:
+            paths = []
+        if not paths:
+            out.append("None", style="dim")
+            return out
+        for index, rel in enumerate(paths[:5]):
+            out.append(self._metric(rel, "pending"))
+            if index < len(paths[:5]) - 1:
+                out.append("\n")
+        return out
 
     def refresh_workspace(self):
         """Footer and sidebar follow /open and session switches."""
@@ -1124,16 +1110,13 @@ class SessionScreen(Screen):
             self.query_one(".footer-left", Static).update(path)
         except Exception:
             pass
-        try:
-            shown = terminal.cut(path, self._side_content_width())
-            self.query_one("#side-project", Static).update(shown)
-            self._side_cache["#side-project"] = shown
-        except Exception:
-            pass
 
     def refresh_mode(self):
+        # Footer right: real permission mode + guardrail state.
         try:
-            self.query_one("#footer-mode", Static).update(self.app.mode_text)
+            text = (f"{permissions.mode().upper()} · safe mode "
+                    f"{'on' if behavior.guardrail() else 'off'}")
+            self.query_one("#footer-mode", Static).update(text)
         except Exception:
             pass
 

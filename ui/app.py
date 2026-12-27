@@ -236,6 +236,13 @@ class VexApp(App):
         self._ui_call(self._show_task, value)
         if value.startswith("attached "):
             self._ui_call(self.note_file, value[len("attached "):].strip())
+        if not self.agent:
+            parts = value.split(maxsplit=1)
+            kind = parts[0] if parts else ""
+            detail = parts[1].strip() if len(parts) > 1 else ""
+            screen = self._session_screen()
+            if screen is not None and kind:
+                self._ui_call(screen.add_tool_start, kind, detail)
         if self.agent:
             kind = value.split(maxsplit=1)[0].upper() if value else ""
             if kind in ("READ", "LIST", "SEARCH", "INDEX", "STRUCTURE",
@@ -267,7 +274,9 @@ class VexApp(App):
         return result.get("value", default)
 
     def _ask_yes_no(self, question):
-        return self._ask(ConfirmScreen(question),
+        detail = "\n".join(getattr(self, "_diff_lines", []) or [])
+        self._diff_lines = []
+        return self._ask(ConfirmScreen(question, detail=detail),
                          lambda answer: bool(answer), default=False)
 
     def _ask_text(self, label):
@@ -1342,6 +1351,13 @@ class TextualSink:
         for line in text.splitlines():
             if line.strip():
                 self.app._ui_call(self.app._status_line, line)
+                if line.startswith(("+", "-", "@")):
+                    lines = getattr(self.app, "_diff_lines", None)
+                    if lines is None:
+                        lines = []
+                        self.app._diff_lines = lines
+                    lines.append(line)
+                    lines[:] = lines[-120:]
 
     def action(self, text):
         """Tool lines also drive the task status and the agent checklist."""

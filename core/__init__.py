@@ -18,7 +18,7 @@ LOG_KEEP = 3              # error.log.1 .. error.log.3 are kept
 DEFAULT_CONFIG = {
     "brain": "openrouter",
     "provider": "AUTO",
-    "model": "z-ai/glm-5.3:free",
+    "model": "kilo-auto/free",
     "models": [
         "z-ai/glm-5.3:free",
         "nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -156,10 +156,28 @@ def env_file() -> str:
     return ENV_FILE
 
 
-def load_env() -> None:
-    """Read the .env file (KEY=value lines) into environment variables."""
+# Provider API keys: project .env must override stale shell env vars.
+PROVIDER_KEY_NAMES = (
+    "OPENCODE_API_KEY",
+    "GROQ_API_KEY",
+    "OPENROUTER_API_KEY",
+    "KILO_API_KEY",
+    "GOOGLE_API_KEY",
+    "NVIDIA_API_KEY",
+)
+
+
+def load_env() -> dict:
+    """Read the .env file (KEY=value lines) into environment variables.
+
+    Provider keys from the project .env override shell environment values
+    (fixes stale-shell-key bug). Other keys keep setdefault behavior.
+    Returns safe debug info (no full keys).
+    """
+    path = env_file()
+    info = {"env_path": path, "keys": {}}
     try:
-        with open(env_file(), "r", encoding="utf-8-sig") as f:
+        with open(path, "r", encoding="utf-8-sig") as f:
             for line in f:
                 line = line.strip()
                 if not line or line.startswith("#") or "=" not in line:
@@ -167,9 +185,41 @@ def load_env() -> None:
                 key, value = line.split("=", 1)
                 key = key.strip()
                 value = value.strip().strip('"').strip("'")
-                if key and value:
+                if not key or not value:
+                    continue
+                if key in PROVIDER_KEY_NAMES:
+                    shell_val = os.environ.get(key, "")
+                    if shell_val and shell_val != value:
+                        print(
+                            f"[env] {key}: shell key ignored, using project .env key "
+                            f"...{value[-4:]} (len={len(value)})"
+                        )
+                    os.environ[key] = value  # override shell
+                    info["keys"][key] = {
+                        "source": ".env",
+                        "key_last4": value[-4:],
+                        "key_length": len(value),
+                        "overrode_shell": bool(shell_val and shell_val != value),
+                    }
+                else:
                     os.environ.setdefault(key, value)
     except FileNotFoundError:
         pass
     except Exception as error:
         log_error("load_env", error)
+    for key in PROVIDER_KEY_NAMES:
+        if key in info["keys"]:
+            continue
+        shell_val = os.environ.get(key, "")
+        if shell_val:
+            info["keys"][key] = {
+                "source": "shell",
+                "key_last4": shell_val[-4:],
+                "key_length": len(shell_val),
+                "overrode_shell": False,
+            }
+    for key in PROVIDER_KEY_NAMES:
+        k = info["keys"].get(key)
+        if k:
+            print(f"[env] {key}: source={k['source']} last4={k['key_last4']} len={k['key_length']}")
+    return info

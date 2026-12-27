@@ -1,7 +1,7 @@
 {
   "brain": "openrouter",
-  "provider": "OPENCODE_ZEN",
-  "model": "nemotron-3.5-lightning-free",
+  "provider": "KILO",
+  "model": "kilo-auto/free",
   "models": [
     "z-ai/glm-5.3:free",
     "nvidia/nemotron-3-ultra-550b-a55b:free",
@@ -23,7 +23,7 @@
   "max_rounds": 6,
   "stream": true,
   "agent": false,
-  "theme": "Hacker",
+  "theme": "Vex Classic",
   "context_limit": 128000,
   "max_file_chars": 8000,
   "cloudflare_neurons_per_request": 100,

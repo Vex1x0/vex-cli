@@ -721,20 +721,39 @@ class ConfirmScreen(ModalScreen):
 
     BINDINGS = [Binding("escape", "cancel", "Cancel", priority=True)]
 
-    def __init__(self, question):
+    def __init__(self, question, detail=""):
         super().__init__()
         self.question = question
+        self.detail = detail or ""
 
     def compose(self):
-        with Vertical(classes="palette"):
-            yield Static(self.question, classes="palette-title")
+        with Vertical(classes="palette confirm-box"):
+            with Horizontal(classes="confirm-head"):
+                yield Static(self.question, classes="palette-title confirm-title")
+                if self.detail:
+                    yield Static("diff", classes="confirm-diff-label")
+            if self.detail:
+                yield Static(self.detail, id="confirm-detail",
+                             classes="confirm-detail hidden")
             yield Input(placeholder="y/N", id="confirm-input")
-            with Horizontal(classes="button-row"):
-                yield ClickRow("Yes  (y)", classes="cmd-btn",
+            with Horizontal(classes="button-row confirm-buttons"):
+                yield ClickRow("y Yes", classes="cmd-btn",
                                on_click=partial(self.dismiss, True))
-                yield ClickRow("No  (n)", classes="cmd-btn secondary",
+                yield ClickRow("n No", classes="cmd-btn secondary",
                                on_click=partial(self.dismiss, False))
-            yield Static("y = yes | n or enter = no", classes="hint")
+                if self.detail:
+                    yield ClickRow("d full diff", classes="cmd-btn secondary",
+                                   on_click=self._toggle_detail)
+            yield Static("y = yes | n or enter = no | d = full diff",
+                         classes="hint")
+
+    def _toggle_detail(self):
+        self._detail_open = not getattr(self, "_detail_open", False)
+        try:
+            widget = self.query_one("#confirm-detail", Static)
+            widget.styles.display = "block" if self._detail_open else "none"
+        except Exception:
+            pass
 
     def on_mount(self):
         self.query_one("#confirm-input", Input).focus()

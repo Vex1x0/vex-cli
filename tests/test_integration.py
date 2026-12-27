@@ -55,20 +55,17 @@ async def run():
             screen = app._session_screen()
             session_file = memory.active_session()["file"]
             assert "%" in text_of(screen.query_one("#side-context", Static))
-            assert screen.query_one("#side-token-usage", Static) is not None
+            assert screen.query_one("#side-model", Static) is not None
+            assert screen.query_one("#side-modified", Static) is not None
 
             # --- VEX_CLI.md exists and the toggles write it back ----------
             behavior_file = os.path.join(workspace, "VEX_CLI.md")
             assert os.path.isfile(behavior_file), behavior_file
-            ai = text_of(screen.query_one("#side-ai", Static))
-            assert "Safe mode" in ai
-            assert "ON" in ai
-            assert "NORMAL" in ai
+            assert "NORMAL" in text_of(screen.query_one("#side-model", Static))
             assert text_of(screen.query_one(".side-value", Static)) is not None
             app.toggle_behavior("guardrail")
             await pilot.pause()
             assert behavior.load()["guardrail"] is False
-            assert "OFF" in text_of(screen.query_one("#side-ai", Static))
             with open(behavior_file, encoding="utf-8") as f:
                 assert "guardrail = false" in f.read()
             app.toggle_behavior("guardrail")
@@ -79,7 +76,7 @@ async def run():
             app._personality_result("teacher")
             await pilot.pause()
             assert behavior.personality_name() == "teacher"
-            assert "TEACHER" in text_of(screen.query_one("#side-ai", Static))
+            assert "TEACHER" in text_of(screen.query_one("#side-model", Static))
             labels = [label for label, _key in app.palette_items()]
             assert "Guardrail: ON" in labels
             assert "Agent mode: OFF" in labels
@@ -96,8 +93,6 @@ async def run():
             assert len(expected) <= 24
             tab = screen.tab_widgets.get(session_file)
             assert tab is not None and tab.full_name == expected
-            sidebar = text_of(screen.query_one("#side-session", Static))
-            assert sidebar == expected, sidebar
 
             # --- manual rename wins and updates the tab --------------------
             app._route_slash("/rename My manual session")

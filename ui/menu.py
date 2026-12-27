@@ -19,6 +19,8 @@ def _badge_text(badge):
         return paint("[FREE]", BOLD + GREEN)
     if badge == "PAID":
         return paint("[PAID]", AMBER)
+    if badge and badge.startswith("PAID"):
+        return paint(f"[{badge}]", AMBER)
     return ""
 
 
@@ -96,6 +98,9 @@ def pick_model(config):
             except Exception:
                 pass
             suffix = f" [{zen.badge(name)}]" if provider == zen.NAME else ""
+            if provider == "KILO":
+                suffix = " [FREE]" if name.endswith(":free") or "free" in name.lower() \
+                    else " [PAID - uses credit]"
             return f"{provider} | {name}{suffix}"
         query = answer
 

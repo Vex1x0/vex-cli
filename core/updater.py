@@ -22,7 +22,7 @@ from datetime import datetime
 
 from core import BASE_DIR, log_error
 
-REPO_FALLBACK = "Vex1x0/exposure-code"
+REPO_FALLBACK = "Vex1x0/vex-cli"
 TIMEOUT = 8
 
 

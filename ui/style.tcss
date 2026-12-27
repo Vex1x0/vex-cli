@@ -299,6 +299,43 @@ Input:focus {
     padding: 0 1;
 }
 
+/* Diff/permission confirm: thin border box, dark background, padded. */
+.confirm-box {
+    border: solid $ec-line;
+    background: $ec-panel;
+    padding: 1 2;
+}
+
+.confirm-head {
+    width: 100%;
+    height: auto;
+}
+
+.confirm-title {
+    width: 1fr;
+}
+
+.confirm-diff-label {
+    width: auto;
+    color: $ec-grey;
+    text-align: right;
+    padding: 0 0 0 1;
+}
+
+.confirm-detail {
+    display: none;
+    color: $ec-grey;
+    background: $ec-bg;
+    padding: 0 1;
+    margin: 1 0;
+    max-height: 12;
+    overflow-y: auto;
+}
+
+.confirm-buttons {
+    margin: 1 0 0 0;
+}
+
 /* SESSION TABS: only on the session screen */
 
 .tab-bar {
@@ -306,7 +343,15 @@ Input:focus {
     height: 1;
     padding: 0 1;
     background: $ec-bg;
+    border-bottom: solid $ec-line;
     transition: background 180ms out_cubic;
+}
+
+.tab-tok {
+    width: auto;
+    height: 1;
+    color: $ec-grey;
+    padding: 0 0 0 1;
 }
 
 .tab-list {
@@ -402,17 +447,18 @@ Input:focus {
     padding: 0 2;
 }
 
-/* Right column: full height, 24% (30-38 chars, capped at 38),
-   docked right. Extra width goes to the chat column. */
+/* Right column: full height, 29% of terminal width (28-44 chars),
+   docked right, very dark, thin left border, padded so text never
+   touches the border. Extra width goes to the chat column. */
 .sidebar {
     dock: right;
-    width: 24%;
-    min-width: 30;
-    max-width: 38;
+    width: 29%;
+    min-width: 28;
+    max-width: 44;
     height: 100%;
     background: $ec-panel;
     border-left: solid $ec-line;
-    padding: 0;
+    padding: 1 2;
     overflow-y: auto;
     transition: background 180ms out_cubic, color 180ms out_cubic;
 }
@@ -421,6 +467,7 @@ Input:focus {
     color: $ec-white;
     text-style: bold;
     padding: 0 0 0 0;
+    margin: 0 0 2 0;
 }
 
 .side-value {
@@ -434,11 +481,21 @@ Input:focus {
     padding: 0 0 0 0;
 }
 
-/* Collapsible section header: white bold, clickable, subtle. */
+/* Section title: bold white, big gap above, small gap below before rows. */
 .side-section {
     color: $ec-white;
     text-style: bold;
     padding: 0 0 0 0;
+    margin: 2 0 1 0;
+}
+
+/* Flexible empty space: pushes the version to the fixed bottom. */
+.side-spacer {
+    height: 1fr;
+}
+
+.side-value {
+    margin: 1 0 0 0;
 }
 
 /* Multi-line section content. */
@@ -454,11 +511,11 @@ Input:focus {
    clean padding, no heavy full border box. */
 .input-row {
     height: auto;
-    margin: 1 0 0 0;
+    margin: 2 0 0 0;
 }
 
 .input-accent {
-    width: 3;
+    width: 1;
     height: 100%;
     border-left: thick solid $ec-yellow;
     margin: 0 1 0 0;
@@ -467,15 +524,15 @@ Input:focus {
 .session-input {
     width: 1fr;
     height: 3;
-    background: $ec-bg;
+    background: $ec-panel;
     color: $ec-white;
-    border: none;
+    border: solid $ec-line;
     padding: 0 1;
     transition: background 160ms out_cubic, color 160ms out_cubic;
 }
 
 .session-input:focus {
-    border: none;
+    border: solid $ec-yellow;
     text-style: bold;
 }
 
@@ -487,8 +544,7 @@ Input:focus {
 }
 
 .status-left {
-    color: $ec-white;
-    text-style: bold;
+    color: $ec-grey;
 }
 
 .status-right {
@@ -508,6 +564,7 @@ Input:focus {
     dock: bottom;
     height: 1;
     padding: 0 1;
+    margin: 1 0 0 0;
     background: $ec-panel;
     transition: background 180ms out_cubic, color 180ms out_cubic;
 }
@@ -527,7 +584,7 @@ Input:focus {
 
 .footer-mode {
     width: auto;
-    color: $ec-yellow;
+    color: $ec-grey;
     padding: 0 2;
 }
 

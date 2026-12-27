@@ -1,19 +1,22 @@
 """AI providers and the fallback order.
 
-Order: Groq, Cloudflare, OpenRouter, OpenCode Zen.
+Order: Kilo, Groq, OpenRouter, Google, NVIDIA, Cloudflare, OpenCode Zen.
 A manual /model choice is tried first, then the normal order.
 """
 import time
 
 from core import log_error, memory
-from providers import cloudflare, common, groq, openrouter, zen
+from providers import cloudflare, common, google, groq, kilo, nvidia, openrouter, zen
 from providers.common import ProviderError, ProviderSkip
 from ui import terminal
 
 ORDER = [
+    (kilo.NAME, kilo),
     ("GROQ", groq),
-    ("CLOUDFLARE", cloudflare),
     ("OPENROUTER", openrouter),
+    (google.NAME, google),
+    (nvidia.NAME, nvidia),
+    ("CLOUDFLARE", cloudflare),
     (zen.NAME, zen),
 ]
 
@@ -72,17 +75,29 @@ def openrouter_models(config):
 def catalog(config):
     """All manual models: [(PROVIDER, [model, ...]), ...]."""
     return [
+        (kilo.NAME, list(kilo.MODELS)),
         ("GROQ", list(groq.MODELS)),
-        ("CLOUDFLARE", list(cloudflare.MODELS)),
         ("OPENROUTER", openrouter_models(config)),
+        (google.NAME, list(google.MODELS)),
+        (nvidia.NAME, list(nvidia.MODELS)),
+        ("CLOUDFLARE", list(cloudflare.MODELS)),
     ]
+
+
+def _entry_badge(provider, name):
+    if provider == kilo.NAME:
+        return kilo.badge(name)
+    if provider in (google.NAME, nvidia.NAME):
+        return "FREE" if "free" in str(name).lower() else ""
+    return ""
 
 
 def catalog_entries(config):
     """Menu entries as (provider, model, badge); includes live OpenCode Zen."""
     entries = []
     for provider, names in catalog(config):
-        entries.extend((provider, name, "") for name in names)
+        entries.extend((provider, name, _entry_badge(provider, name))
+                       for name in names)
     for model in zen.model_ids(config):
         entries.append((zen.NAME, model, zen.badge(model)))
     return entries
@@ -161,7 +176,9 @@ def ask(messages, config, on_delta=None):
                              402 if "402" in reason else None)
             _show_skip(name, reason)
             errors.append(f"{name}: {reason}")
-            if locked and not _transient(reason):
+            # A missing key on a fallback provider never aborts the chain.
+            if locked and not _transient(reason) \
+                    and not reason.startswith("missing"):
                 raise openrouter.AIError(f"{name}: {reason}") from error
             continue
         except ProviderError as error:

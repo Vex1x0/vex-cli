@@ -12,7 +12,7 @@ from providers import catalog  # noqa: E402
 
 def main():
     names = [name for name, _ in catalog(load_config())]
-    assert names == ["GROQ", "CLOUDFLARE", "OPENROUTER"], names
+    assert names == ["KILO", "GROQ", "OPENROUTER", "GOOGLE", "NVIDIA", "CLOUDFLARE"], names
     assert not os.path.exists(os.path.join(ROOT, "providers", "mistral.py"))
     config_text = json.dumps(load_config())
     assert "MISTRAL" not in config_text, config_text

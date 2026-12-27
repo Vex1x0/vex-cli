@@ -49,7 +49,7 @@ async def run():
             from rich.color import Color
             from textual.widgets import Static
 
-            assert screen.query_one("#side-session", Static).allow_select is False
+            assert screen.query_one("#side-context", Static).allow_select is False
             assert screen.query_one("#session-input").allow_select is True
             app.apply_theme("Hacker")
             await pilot.pause()
@@ -61,7 +61,7 @@ async def run():
 
             # --- a drag from input into the sidebar keeps only the input ---
             field = screen.query_one("#session-input")
-            sidebar_item = screen.query_one("#side-session", Static)
+            sidebar_item = screen.query_one("#side-context", Static)
             field.focus()
             await pilot.mouse_down(field, offset=(0, 0))
             await pilot._post_mouse_events([MouseMove], widget=sidebar_item,
@@ -81,15 +81,16 @@ async def run():
             rows = lines_of(log)
             y_alpha = next(i for i, text in enumerate(rows)
                            if "alpha beta gamma" in text)
-            y_one = next(i for i, text in enumerate(rows) if text == "one")
-            y_three = next(i for i, text in enumerate(rows) if text == "three")
+            y_one = next(i for i, text in enumerate(rows) if text.strip() == "one")
+            y_three = next(i for i, text in enumerate(rows) if text.strip() == "three")
 
             # --- select ONE word only from a USER message -----------------
-            await drag(pilot, log, (0, y_alpha), (5, y_alpha))
+            # User lines are prefixed with the left border ("│ " = 2 cols).
+            await drag(pilot, log, (2, y_alpha), (7, y_alpha))
             selected = screen.get_selected_text()
             assert selected == "alpha", repr(selected)
             app._clipboard = "SENTINEL"
-            await pilot.click(log, offset=(2, y_alpha), button=3)
+            await pilot.click(log, offset=(4, y_alpha), button=3)
             await pilot.pause()
             assert app.clipboard == "alpha", app.clipboard
             print(f"PROOF user text: PASS  selected={len(selected)} "
@@ -97,24 +98,25 @@ async def run():
 
             # --- select ONE word from an VEX CLI AI message --------------
             y_two = next(i for i, text in enumerate(lines_of(log))
-                         if text == "two")
-            await drag(pilot, log, (0, y_two), (3, y_two))
+                         if text.strip() == "two")
+            # Assistant lines are indented by 2 (aligned with user text).
+            await drag(pilot, log, (2, y_two), (5, y_two))
             selected = screen.get_selected_text()
             assert selected == "two", repr(selected)
             app._clipboard = "SENTINEL"
-            await pilot.click(log, offset=(1, y_two), button=3)
+            await pilot.click(log, offset=(3, y_two), button=3)
             await pilot.pause()
             assert app.clipboard == "two", app.clipboard
             print(f"PROOF AI text: PASS  selected={len(selected)} "
                   f"copied={len(app.clipboard)}")
 
             # --- select one sentence only ---------------------------------
-            await drag(pilot, log, (0, y_alpha), (10, y_alpha))
+            await drag(pilot, log, (2, y_alpha), (12, y_alpha))
             selected = screen.get_selected_text()
             assert selected == "alpha beta", repr(selected)
 
             app._clipboard = "SENTINEL"
-            await pilot.click(log, offset=(5, y_alpha), button=3)
+            await pilot.click(log, offset=(7, y_alpha), button=3)
             await pilot.pause()
             assert app.clipboard == "alpha beta", app.clipboard
             assert len(app.clipboard) < 100
@@ -123,7 +125,7 @@ async def run():
             print(f"PROOF 1 sentence right click: PASS  {status[-1]}")
 
             # --- ctrl+c copies the selection only --------------------------
-            await drag(pilot, log, (0, y_alpha), (10, y_alpha))
+            await drag(pilot, log, (2, y_alpha), (12, y_alpha))
             app._clipboard = "SENTINEL"
             log.focus()
             await pilot.press("ctrl+c")
@@ -140,14 +142,16 @@ async def run():
             print("PROOF ctrl+c no selection: PASS  nothing copied")
 
             # --- select 3 lines and copy ----------------------------------
-            await drag(pilot, log, (0, y_one), (len("three"), y_three))
+            await drag(pilot, log, (2, y_one), (2 + len("three"), y_three))
             selected = screen.get_selected_text()
-            assert selected == "one\ntwo\nthree", repr(selected)
+            assert [ln.strip() for ln in selected.splitlines()] == \
+                ["one", "two", "three"], repr(selected)
             assert len(selected.splitlines()) == 3
             app._clipboard = "SENTINEL"
-            await pilot.click(log, offset=(0, y_one), button=3)
+            await pilot.click(log, offset=(2, y_one), button=3)
             await pilot.pause()
-            assert app.clipboard == "one\ntwo\nthree", repr(app.clipboard)
+            assert [ln.strip() for ln in app.clipboard.splitlines()] == \
+                ["one", "two", "three"], repr(app.clipboard)
             assert len(app.clipboard.splitlines()) == 3
             print("PROOF 3 lines copy: PASS  clipboard has 3 lines")
             print("      Notepad would paste:")
@@ -155,22 +159,22 @@ async def run():
                 print("      " + line)
 
             # --- shift+drag extends the same selection --------------------
-            await drag(pilot, log, (0, y_alpha), (10, y_alpha))
+            await drag(pilot, log, (2, y_alpha), (12, y_alpha))
             line = lines_of(log)[y_alpha]
-            await pilot.mouse_down(log, offset=(10, y_alpha), shift=True)
+            await pilot.mouse_down(log, offset=(12, y_alpha), shift=True)
             await pilot._post_mouse_events([MouseMove], widget=log,
                                            offset=(len(line), y_alpha),
                                            button=1, shift=True)
             await pilot.mouse_up(log, offset=(len(line), y_alpha), shift=True)
             await pilot.pause()
-            assert screen.get_selected_text() == line, \
+            assert screen.get_selected_text() == line.replace("│ ", "", 1), \
                 repr(screen.get_selected_text())
             print("PROOF shift+drag extends: PASS")
 
             # --- a release outside the chat ends the drag -----------------
-            await pilot.mouse_down(log, offset=(0, y_alpha))
+            await pilot.mouse_down(log, offset=(2, y_alpha))
             await pilot._post_mouse_events([MouseMove], widget=log,
-                                           offset=(5, y_alpha), button=1)
+                                           offset=(7, y_alpha), button=1)
             sidebar = screen.query_one(".sidebar")
             await pilot._post_mouse_events([MouseMove], widget=sidebar,
                                            offset=(1, 1), button=1)
@@ -188,7 +192,7 @@ async def run():
             print("PROOF scroll still works: PASS")
 
             # --- esc clears the selection --------------------------------
-            await drag(pilot, log, (0, y_alpha), (10, y_alpha))
+            await drag(pilot, log, (2, y_alpha), (12, y_alpha))
             assert screen.selections
             log.focus()
             await pilot.press("escape")
@@ -197,7 +201,7 @@ async def run():
             print("PROOF esc clears selection: PASS")
 
             # --- click on empty space clears ------------------------------
-            await drag(pilot, log, (0, y_alpha), (10, y_alpha))
+            await drag(pilot, log, (2, y_alpha), (12, y_alpha))
             assert screen.selections
             await pilot.click(log, offset=(log.size.width // 2, 0))
             await pilot.pause()

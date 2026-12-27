@@ -1,11 +1,14 @@
 # Vex CLI
 
-**Vex CLI** is a terminal AI coding assistant for Windows (version 1.3.2 Alpha).
+**Vex CLI** is a terminal AI coding assistant for Windows (**1.3.2 Alpha**, package version `1.3.2a1`).
 
 You chat with an AI in your terminal. The AI can read your project files,
 explain code, create and edit files, run commands, check tests, and work with
-git — with your approval at every step. It uses free models from OpenRouter,
-Groq, Cloudflare, and OpenCode Zen, and switches automatically when one fails.
+git — with your approval at every step. **Kilo** is the default provider
+(`kilo-auto/free`); fallback order is Kilo → Groq → OpenRouter → Google →
+NVIDIA → Cloudflare → OpenCode Zen, switching automatically when one fails.
+
+Source: <https://github.com/Vex1x0/vex-cli>
 
 After installation, the command you type in CMD is **`Vex-CLI`**.
 
@@ -20,7 +23,8 @@ You need **Python 3.9 or newer**.
 Double-click `install.bat` inside this folder, or run it from CMD:
 
 ```bat
-cd "path\to\Vex CLI"
+git clone https://github.com/Vex1x0/vex-cli.git
+cd vex-cli
 install.bat
 ```
 
@@ -35,12 +39,15 @@ folder at `%USERPROFILE%\.vex-cli\.env` (recommended — outside cloud-synced
 folders), and add at least one key:
 
 ```ini
-OPENROUTER_API_KEY=your_key_here
+KILO_API_KEY=your_key_here
 ```
 
-Get a free OpenRouter key at <https://openrouter.ai/keys>. You can also add
-`GROQ_API_KEY`, `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`, and
-`OPENCODE_API_KEY`. Keys are never committed and `.env` is never read by the AI.
+Or add it in chat with `/apiKey kilo <key>` (also `groq`, `openrouter`,
+`google`, `nvidia`) — it saves to `.env` and applies immediately, showing only
+the last 4 characters. You can also add `OPENROUTER_API_KEY`, `GROQ_API_KEY`,
+`GOOGLE_API_KEY`, `NVIDIA_API_KEY`, `CLOUDFLARE_API_TOKEN` +
+`CLOUDFLARE_ACCOUNT_ID`, and `OPENCODE_API_KEY`. Keys are never committed
+(`.env` is in `.gitignore`) and `.env` is never read by the AI.
 To use a different location, set the `VEX_ENV_FILE` environment variable.
 
 **3. Run it**
@@ -86,8 +93,9 @@ Vex CLI has three screens:
   a command to read a plain-language explanation, examples, and the slash
   command, then click the action button to run it. Type to filter; `Enter`
   runs the selected entry and `Esc` closes it.
-- **Session Chat** — your conversation, with a sidebar showing the session
-  name, context/token usage, models, personality, safety switches, and memory.
+- **Session Chat** — your conversation with tool-call rows and diff confirms.
+  The right sidebar shows Context (tokens, used %, speed), Model (provider,
+  model, personality), Modified files, and the version at the bottom.
   Press `Ctrl+B` to show/hide the sidebar.
 
 Type `/` in the chat input to open the slash-command menu; type more letters to
@@ -142,6 +150,9 @@ Type any of these inside chat (or run them from `Ctrl+P`):
 | `/route <text>` | Show which model the router picks for a message |
 | `/tokens` | Show context and token usage |
 | `/keys [OpenCode test]` | Show masked key status; test `/zen/v1/models` |
+| `/apiKey <provider> <key>` | Save a provider key to `.env` (masked, applies instantly) |
+| `/debug [provider]` | Provider status, last error, cooldown (masked key) |
+| `/zenreset` | Clear the OpenCode Zen cooldown + last error |
 
 ### Files & coding
 | Command | Description |
@@ -211,10 +222,12 @@ Auto fix, Auto switch, and Agent mode.
 Lives in the project folder. Holds the provider/model list, streaming,
 context limit, agent settings, default theme, and sidebar layout.
 
-**Provider fallback:** Groq → Cloudflare → OpenRouter. If a model fails (404,
-429 rate limit, timeout, empty answer), Vex CLI tries the next model and skips
-the failed one briefly. Edit the `models` array in `config.json` to change the
-list. Streaming is on by default (`"stream": false` turns it off).
+**Provider fallback:** Kilo (default, `kilo-auto/free`) → Groq → OpenRouter →
+Google → NVIDIA → Cloudflare → OpenCode Zen. 401/403 stops retrying that
+provider (invalid key), 402 switches provider (no credit), and only a real
+429 sets a cooldown (honoring `Retry-After`, else 60s) before falling back.
+Edit the `models` array in `config.json` to change the OpenRouter list.
+Streaming is on by default (`"stream": false` turns it off).
 
 **Auto model:** when auto switch is on, Vex CLI picks a model by task — coding
 questions, vision/images, or fast simple replies. A `/model` choice is manual
@@ -264,7 +277,8 @@ config.json         Model list and settings
 VEX_CLI.md          Behavior settings and custom AI instructions
 core/               Chat loop, prompt, behavior, router, memory, config,
                     personalities, permissions, index, MCP, updater
-providers/          OpenRouter, Groq, Cloudflare, OpenCode Zen + fallback
+providers/          Kilo (default), Groq, OpenRouter, Google, NVIDIA,
+                    Cloudflare, OpenCode Zen + fallback
 tools/              File, shell, git, test, screenshot, and code-quality tools
 ui/                 Textual UI, themes (style.tcss), guides, menus, sidebar
 commands/           Slash command implementations
@@ -291,6 +305,6 @@ Tests also run automatically on every push via GitHub Actions
 Vex CLI Alpha
 Built by curiosity, powered by AI.
 Created by Alief, 18, passionate in IT field.
-Ac 2026 Alief | GitHub: khai88078-byte
+Ac 2026 Alief | GitHub: Vex1x0/vex-cli
 Alpha version. Expect bugs.
 ```

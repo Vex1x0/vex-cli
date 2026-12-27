@@ -306,18 +306,16 @@ def render_frame(elapsed, width, height, *, logo_lines=None, colors=None,
         shown = SUBTITLE[:typed]
         put(row, _paint(shown, colors["subtitle"]), len(SUBTITLE))
 
-    byline = _fade_text(BYLINE, elapsed, 0.85, 0.3, colors.get("byline", colors["subtitle"]))
-    if byline:
-        put(row + 1, byline, len(BYLINE))
-
     progress = min(1.0, max(0.0, (elapsed - 1.2) / 1.3))
     filled = int(progress * 28)
     status = ("loading tools" if progress < 0.5 else
               "connecting models" if progress < 1 else "ready")
     bar = (_paint("━" * filled, colors["spinner"]) +
            _paint("━" * (28 - filled), _mix(bg, (255, 255, 255), 0.12)))
-    put(row + 2, _spinner_frame(elapsed, colors["spinner"]) + " " + bar + "  " +
-        _paint(f"{status:<17}", colors["subtitle"]), 49)
+    # Bar centered on its own line (visible width 1+1+28=30), status text
+    # centered on the line below it.
+    put(row + 1, _spinner_frame(elapsed, colors["spinner"]) + " " + bar, 30)
+    put(row + 2, _paint(status, colors["subtitle"]), len(status))
     out.append(RESET)
     return "".join(out)
 

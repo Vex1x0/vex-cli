@@ -92,9 +92,10 @@ async def run():
             rows = [strip.text for strip in log.lines]
             row = next(i for i, text in enumerate(rows)
                        if "chat copy test" in text)
+            # User lines carry the left border prefix ("│ " = 2 cols).
             screen.selections = {
-                log: Selection.from_offsets(Offset(0, row),
-                                            Offset(len("chat copy"), row))
+                log: Selection.from_offsets(Offset(2, row),
+                                            Offset(2 + len("chat copy"), row))
             }
             selected = screen.get_selected_text()
             assert selected == "chat copy", selected

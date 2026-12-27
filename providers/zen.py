@@ -47,10 +47,23 @@ AUTO_FREE_ORDER = [
 QUOTA_RE = re.compile(r"quota|rate.?limit|too many requests|limit exceeded|429", re.I)
 KEY_RE = re.compile(r"(Bearer\s+)\S+|\b(sk-[A-Za-z0-9_-]{6,})\b", re.I)
 
-# Circuit breaker: the first 429/quota limits the whole provider for a
-# cooldown; other OpenCode models are not tried for the same request.
-COOLDOWN_SECONDS = 30 * 60
+# Circuit breaker: ONLY a real HTTP 429 sets a cooldown (status-code based,
+# never body-text matching). Duration: Retry-After header if present,
+# otherwise DEFAULT_COOLDOWN_SECONDS (60s first offense, not 30 min).
+COOLDOWN_SECONDS = 60
+DEFAULT_COOLDOWN_SECONDS = 60
 _limit_until = 0.0
+
+# Last HTTP response seen (for /debug and error messages). Key is masked.
+_last = {
+    "status_code": None,
+    "error_body": "",
+    "retry_after": None,
+    "model": "",
+    "request_time": "",
+}
+_requests = 0
+_tokens_used = 0
 
 _CACHE = None  # (timestamp, [model dict, ...])
 
@@ -67,9 +80,98 @@ def set_limit(seconds=COOLDOWN_SECONDS):
 
 
 def clear_limit():
-    """Manual retry: clear the cooldown immediately."""
+    """Manual retry (/zenreset): clear cooldown AND last error immediately."""
     global _limit_until
     _limit_until = 0.0
+    _last.update({
+        "status_code": None,
+        "error_body": "",
+        "retry_after": None,
+        "model": "",
+        "request_time": "",
+    })
+
+
+def _retry_after_seconds(resp):
+    """Seconds from a Retry-After header (delta-seconds or HTTP-date), or None."""
+    headers = getattr(resp, "headers", None) or {}
+    try:
+        raw = headers.get("Retry-After") or headers.get("retry-after")
+    except Exception:
+        return None
+    if raw is None:
+        return None
+    raw = str(raw).strip()
+    if not raw:
+        return None
+    try:
+        return max(0, int(raw))
+    except ValueError:
+        pass
+    try:
+        from email.utils import parsedate_to_datetime
+        when = parsedate_to_datetime(raw)
+        if when is not None:
+            import datetime as _dt
+            now = _dt.datetime.now(when.tzinfo)
+            return max(0, int((when - now).total_seconds()))
+    except Exception:
+        pass
+    return None
+
+
+def _record_response(model, key, resp):
+    """Save the last response (masked) for /debug; log failures before cooldown."""
+    import datetime as _dt
+    code = getattr(resp, "status_code", 0)
+    body = ""
+    if code != 200:
+        try:
+            body = scrub(resp.text, key)[:300]
+        except Exception:
+            body = ""
+    retry_after = _retry_after_seconds(resp)
+    global _requests
+    _requests += 1
+    _last.update({
+        "status_code": code,
+        "error_body": body,
+        "retry_after": retry_after,
+        "model": str(model or ""),
+        "request_time": _dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+    if code != 200:
+        log_error(
+            "zen http",
+            f"provider={NAME} model={model} key=...{key[-4:] if key else ''} "
+            f"status={code} retry_after={retry_after} body={body[:200]}")
+
+
+def last_info():
+    """Copy of the last recorded response (safe, masked)."""
+    return dict(_last)
+
+
+def debug_info(config=None):
+    """Safe /debug output: provider, model, masked key, cooldown, last response."""
+    config = config or {}
+    key = get_key(config)
+    return {
+        "provider": NAME,
+        "model": _last.get("model") or str(config.get("model") or ""),
+        "key_last4": key[-4:] if len(key) >= 4 else ("****" if key else ""),
+        "key_loaded": bool(key),
+        "base_url": base_url(config),
+        "requests_this_session": _requests,
+        "tokens_used": _tokens_used,
+        "cooldown_active": is_limited(),
+        "remaining_sec": limit_remaining(),
+        "remaining_cooldown_sec": limit_remaining(),
+        "last_status_code": _last.get("status_code"),
+        "last_error_body": _last.get("error_body") or "",
+        "last_retry_after": _last.get("retry_after"),
+        "last_request_time": _last.get("request_time") or "",
+    }
 
 
 def limit_remaining():
@@ -79,10 +181,20 @@ def limit_remaining():
     return max(0, int(_limit_until - time.time()))
 
 
+def _status_of(reason):
+    """HTTP status code at the start of a try_model reason ('HTTP 429 ...'), or None."""
+    m = re.match(r"HTTP\s+(\d{3})\b", str(reason or ""))
+    return int(m.group(1)) if m else None
+
+
+def _is_auth_failure(reason):
+    """True only for HTTP 401/403 (never cooldown these)."""
+    return _status_of(reason) in (401, 403)
+
+
 def _is_quota_failure(reason):
-    """True when a model attempt failed with HTTP 429 / quota."""
-    text = str(reason or "")
-    return text.startswith("HTTP 429") or "quota" in text.lower()
+    """True ONLY for a real HTTP 429 status. Body text never counts."""
+    return _status_of(reason) == 429
 
 
 def base_url(config=None):
@@ -103,6 +215,18 @@ def get_key(config=None):
         if not value:
             value = str(config.get(ENV_KEY) or "").strip()
     return value
+
+
+def key_info(config=None):
+    """Diagnostic info (safe): where .env was loaded, and masked key details."""
+    from core import env_file as _env_file
+    key = get_key(config)
+    return {
+        "env_path": _env_file(),
+        "key_loaded": bool(key),
+        "key_length": len(key),
+        "key_last4": key[-4:] if len(key) >= 4 else ("****" if key else ""),
+    }
 
 
 def mask_key(key=None):
@@ -272,14 +396,8 @@ def test_key(config=None, timeout=12):
 
 
 def _quota(resp):
-    if resp.status_code == 429:
-        return True
-    body = ""
-    try:
-        body = resp.text
-    except Exception:
-        pass
-    return resp.status_code >= 400 and bool(QUOTA_RE.search(body))
+    """Cooldown classification is status-code only: 429 yes, everything else no."""
+    return getattr(resp, "status_code", None) == 429
 
 
 def post(model, messages, key, timeout, stream=False):
@@ -297,7 +415,7 @@ def try_model(model, messages, key, timeout, on_delta=None, stop=None):
     """Try one Zen model. Returns (text, model, usage) or (None, reason, None)."""
     try:
         resp = post(model, messages, key, timeout, stream=on_delta is not None)
-        if resp.status_code == 400 and messages[0]["role"] == "system":
+        if resp.status_code == 400 and messages and messages[0].get("role") == "system":
             resp = post(model, merge_system(messages), key, timeout,
                         stream=on_delta is not None)
     except requests.exceptions.Timeout:
@@ -309,14 +427,16 @@ def try_model(model, messages, key, timeout, on_delta=None, stop=None):
         log_error("zen request", error)
         return None, scrub(error, key), None
 
-    if resp.status_code == 401:
-        raise AIError("OpenCode Zen says the API key is not valid (401). "
-                      "Check OPENCODE_API_KEY in the .env file.")
+    _record_response(model, key, resp)
     if resp.status_code != 200:
-        reason = f"HTTP {resp.status_code}"
-        if _quota(resp):
-            reason += " quota"
-        return None, reason + ": " + scrub(resp.text, key)[:80], None
+        body = scrub(resp.text, key)[:200]
+        retry_after = _last.get("retry_after")
+        reason = f"HTTP {resp.status_code} model={model} key=...{key[-4:] if key else ''}"
+        if retry_after is not None:
+            reason += f" Retry-After={retry_after}s"
+        if resp.status_code in (401, 403):
+            reason += " auth"
+        return None, reason + (f": {body}" if body else ""), None
 
     if on_delta is not None:
         parts = []
@@ -345,20 +465,33 @@ def try_model(model, messages, key, timeout, on_delta=None, stop=None):
                   extract_openai_text(data), flags=re.S).strip()
     if not text:
         return None, "empty answer", None
-    return text, model, extract_usage(data)
+    usage = extract_usage(data)
+    globals()["_tokens_used"] = globals().get("_tokens_used", 0) + sum(
+        int(v) for v in usage.values() if isinstance(v, int))
+    return text, model, usage
 
 
 def ask(messages, config, on_delta=None):
     """Ask OpenCode Zen. Manual choice stays locked; Auto Free routes free only.
 
-    On 429/quota the whole provider is limited for the cooldown (30 min)
-    and no other OpenCode model is tried for the same request; the caller
-    falls back to a different provider. Paid models are never auto-routed.
+    Only a real HTTP 429 sets a cooldown (Retry-After header if present,
+    else 60 sec); no other OpenCode model is then tried for this request
+    and the caller falls back to a different provider. Paid models are
+    never auto-routed. 401/403/404/400 NEVER set cooldown (real error shown).
     """
     config = config or {}
     key = get_key(config)
     if not key:
         raise AIError("No API key. Add OPENCODE_API_KEY=your_key to the .env file.")
+
+    # If a previous real-429 cooldown is active, fail fast with remaining time.
+    # (401/403/404/400 never set this; /zenreset clears it + last error.)
+    if is_limited():
+        left = limit_remaining()
+        raise AIError(
+            f"{DISPLAY} limited (local cooldown, {left} sec left, "
+            f"last_status={_last.get('status_code')}). "
+            "Use /zenreset to clear if this was stale.")
 
     # Refresh the live catalog on demand; cache/fallback keeps it usable offline.
     fetch_models(config)
@@ -385,19 +518,28 @@ def ask(messages, config, on_delta=None):
             if index > 0:
                 terminal.info(f"routed: {model}")
             return text, model, usage
+        # Auth errors (401/403): never cooldown, never retry-spam other
+        # models. Last error is kept for /debug (only /zenreset clears it).
+        if _is_auth_failure(_tried):
+            raise AIError(f"OpenCode Zen ({model}): {_tried}")
         if _is_quota_failure(_tried):
-            # First 429/quota: limit the whole provider for the cooldown
-            # and do NOT try other OpenCode models for this request.
-            set_limit()
+            # ONLY a real HTTP 429 reaches here. Cooldown = Retry-After
+            # header if present, else DEFAULT_COOLDOWN_SECONDS (60s).
+            retry_after = _last.get("retry_after")
+            seconds = retry_after if retry_after is not None else DEFAULT_COOLDOWN_SECONDS
+            set_limit(seconds)
+            left = limit_remaining()
             terminal.warn(
-                f"{DISPLAY} limited for {COOLDOWN_SECONDS // 60} min "
-                "(cooldown); trying another provider")
+                f"{DISPLAY} limited for {left} sec (HTTP 429"
+                + (f", Retry-After={retry_after}s" if retry_after is not None else "")
+                + f", key=...{key[-4:] if key else ''}); trying another provider")
             raise AIError(
-                f"{DISPLAY} limited (30 min cooldown); "
-                "try again after cooldown")
+                f"{DISPLAY} limited (HTTP 429, cooldown {left} sec"
+                + (f", Retry-After={retry_after}s" if retry_after is not None else "")
+                + f", key=...{key[-4:] if key else ''}): "
+                + (_last.get("error_body") or _tried)[:160])
         errors.append(f"{model}: {_tried}")
-        if manual_model and index == 0 and not (_tried or "").startswith("HTTP 429") \
-                and "quota" not in str(_tried).lower():
+        if manual_model and index == 0:
             raise AIError(f"OpenCode Zen ({model}): {_tried}")
     raise AIError("OpenCode Zen failed. Last error: " + (errors[-1] if errors else "no free model"))
 
@@ -407,5 +549,6 @@ __all__ = [
     "AUTO_FREE_ORDER", "get_key", "mask_key", "is_free", "badge",
     "fetch_models", "cached_models", "model_ids", "auto_free_models",
     "test_key", "ask", "is_limited", "set_limit", "clear_limit",
-    "limit_remaining",
+    "limit_remaining", "key_info", "debug_info", "last_info",
+    "DEFAULT_COOLDOWN_SECONDS",
 ]
