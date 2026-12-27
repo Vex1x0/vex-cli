@@ -48,9 +48,9 @@ def load_logo_lines(width=None, path=LOGO_FILE):
     return lines
 
 
-# VEX side stays neutral grey regardless of theme (CLI follows theme).
-VEX_START = (214, 218, 226)
-VEX_END = (150, 156, 168)
+# VEX side is warm white regardless of theme (CLI follows theme accent).
+VEX_START = (242, 240, 235)
+VEX_END = (216, 210, 196)
 
 
 def _rgb(color, fallback):
@@ -231,9 +231,9 @@ class HomeScreen(Screen):
         span = 7 if len(lines) > 1 else 4
         head = (self._logo_step % (width + span * 2)) - span
         split = logo_split(lines)
-        accent = _rgb(getattr(self.app, "theme_accent", "#7aa2f7"),
-                      (122, 162, 247))
-        glow = _rgb(getattr(self.app, "theme_text", "#c0caf5"),
+        accent = _rgb(getattr(self.app, "theme_accent", "#B7A6FF"),
+                      (183, 166, 255))
+        glow = _rgb(getattr(self.app, "theme_text", "#F2F0EB"),
                     (192, 202, 245))
         theme_shades = [_mix(accent, glow, 1 - distance / max(1, span))
                         for distance in range(span)]

@@ -1,6 +1,6 @@
 # Vex CLI
 
-**Vex CLI** is a terminal AI coding assistant for Windows (**1.3.2 Alpha**, package version `1.3.2a1`).
+**Vex CLI** is a terminal AI coding assistant for Windows (**1.3.2 Alpha**, package version `1.3.2a2`).
 
 You chat with an AI in your terminal. The AI can read your project files,
 explain code, create and edit files, run commands, check tests, and work with

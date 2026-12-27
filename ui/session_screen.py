@@ -710,12 +710,14 @@ class SessionScreen(Screen):
         detail = terminal.cut(detail, detail_room)
         row = Text()
         row.append("  ")
-        row.append(str(label).ljust(10), style=f"dim {accent}")
+        row.append(str(label).ljust(10), style=f"bold {accent}")
         row.append(detail.ljust(detail_room), style=text_color)
         if status_text.endswith("failed"):
-            row.append(" " + status_text, style="bold #ff6b6b")
+            row.append(" " + status_text,
+                       style=f"bold {getattr(self.app, 'theme_red', '#E5534B')}")
         elif status_text == "running":
-            row.append(" " + status_text, style="bold #e0a83e")
+            row.append(" " + status_text,
+                       style=f"bold {getattr(self.app, 'theme_orange', '#E8A33D')}")
         else:
             row.append(" " + status_text, style=f"dim {grey}")
         log.write(row)
@@ -737,12 +739,12 @@ class SessionScreen(Screen):
         if role_text in ("USER", "YOU"):
             # Left purple border, white text on a slightly lighter strip,
             # blank padding lines inside the block, big gap below.
-            bg = getattr(self.app, "theme_panel", "#17171f") or "#17171f"
+            bg = getattr(self.app, "theme_panel", "#15151A") or "#15151A"
             out = Text()
             out.append("│\n", style=f"{accent} on {bg}")
             for line in body.splitlines() or [""]:
                 out.append("│ ", style=f"{accent} on {bg}")
-                out.append(line + "\n", style=f"white on {bg}")
+                out.append(line + "\n", style=f"{text_color} on {bg}")
             out.append("│\n", style=f"{accent} on {bg}")
             out.append("\n")
             log.write(out)
@@ -761,7 +763,7 @@ class SessionScreen(Screen):
             log.write(out)
             return
         label = Text(role_text + "\n", style=f"bold {grey}")
-        log.write(Text.assemble(label, Text(body, style=grey), "\n"))
+        log.write(Text.assemble(label, Text(body, style=text_color), "\n"))
 
     def add_status(self, text):
         text = plain(text).strip()
@@ -773,10 +775,12 @@ class SessionScreen(Screen):
             log.write(Text("  " + text, style="dim"))
             return
         if text.startswith("+"):
-            log.write(Text("  " + text, style="#98e6a0 on #0f2417"))
+            log.write(Text("  " + text,
+                           style=f"{getattr(self.app, 'theme_green', '#57AB5A')} on #17301F"))
             return
         if text.startswith("-"):
-            log.write(Text("  " + text, style="#ff8f8f on #2a1015"))
+            log.write(Text("  " + text,
+                           style=f"{getattr(self.app, 'theme_red', '#E5534B')} on #3A1D22"))
             return
         # Tool completion lines flush the buffered tool row.
         if "Command ended with exit code" in text:
@@ -790,7 +794,8 @@ class SessionScreen(Screen):
         if re.match(r"^[A-Za-z]+ failed:", text):
             self._flush_tool("failed")
             self._end_tool_group()
-            log.write(Text("  " + text, style="#ff8f8f"))
+            log.write(Text("  " + text,
+                           style=getattr(self.app, "theme_red", "#E5534B")))
             return
         if getattr(self, "_tool_pending", None) and text.startswith(
                 ("Saved:", "Created:", "Cancelled")):
@@ -802,7 +807,12 @@ class SessionScreen(Screen):
         self._end_tool_group()
         accent = getattr(self.app, "theme_accent", "#7aa2f7")
         text_color = getattr(self.app, "theme_text", "#c0caf5")
-        style = accent if text.startswith(("PLAN", "READ", "EDIT",
+        if text.startswith("ERROR"):
+            style = getattr(self.app, "theme_red", "#E5534B")
+        elif text.startswith(("WARN", "ASK")):
+            style = getattr(self.app, "theme_orange", "#E8A33D")
+        else:
+            style = accent if text.startswith(("PLAN", "READ", "EDIT",
                                            "TEST", "DONE", "LOOP",
                                            "AUTO FIX", "INDEX", "LINT",
                                            "STRUCTURE", "DIFF")) \
@@ -1020,9 +1030,11 @@ class SessionScreen(Screen):
         value_room = max(4, room - label_room)
         label = terminal.cut(str(label), label_room)
         value = terminal.cut(str(value), value_room)
+        dim = getattr(self.app, "theme_dim", "#6F6C7D")
+        main = getattr(self.app, "theme_text", "#F2F0EB")
         out = Text()
-        out.append(label.ljust(label_room), style="dim")
-        out.append(value.rjust(value_room), style="white")
+        out.append(label.ljust(label_room), style=dim)
+        out.append(value.rjust(value_room), style=main)
         return out
 
     def _build_context(self, total_tokens, percent, speed=None):
@@ -1037,8 +1049,8 @@ class SessionScreen(Screen):
         room = self._side_content_width()
         filled = int(round(percent / 100.0 * room)) if room else 0
         filled = max(0, min(room, filled))
-        out.append("━" * filled, style="white")
-        out.append("─" * (room - filled), style="dim")
+        out.append("━" * filled, style=getattr(self.app, "theme_text", "#F2F0EB"))
+        out.append("─" * (room - filled), style=getattr(self.app, "theme_dim", "#6F6C7D"))
         out.append("\n\n")
         speed_text = f"{speed} tok/s" if speed is not None else "--"
         out.append(self._metric("Speed", speed_text))
@@ -1095,7 +1107,7 @@ class SessionScreen(Screen):
         except Exception:
             paths = []
         if not paths:
-            out.append("None", style="dim")
+            out.append("None", style=getattr(self.app, "theme_dim", "#6F6C7D"))
             return out
         for index, rel in enumerate(paths[:5]):
             out.append(self._metric(rel, "pending"))

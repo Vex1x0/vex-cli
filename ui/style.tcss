@@ -1,19 +1,26 @@
 /* VEX CLI - Tokyo Night terminal styling (default theme).
    Textual uses the terminal's monospace font. No emoji in this UI. */
 
-$ec-bg: #1a1b26;
-$ec-panel: #24283b;
-$ec-yellow: #7aa2f7;
-$ec-grey: #9aa5ce;
-$ec-white: #c0caf5;
-$ec-line: #2f3549;
-$ec-amber: #bb9af7;
-$ec-green: #9ece6a;
-$ec-red: #f7768e;
+$ec-bg: #08080A;
+$ec-panel: #15151A;
+$ec-hover: #1E1E26;
+$ec-yellow: #B7A6FF;
+$ec-accent-bright: #C4B5FD;
+$ec-white: #F2F0EB;
+$ec-grey: #A7A3B3;
+$ec-dim: #6F6C7D;
+$ec-placeholder: #777384;
+$ec-line: #26262F;
+$ec-amber: #E8A33D;
+$ec-green: #57AB5A;
+$ec-red: #E5534B;
+$ec-diff-added: #17301F;
+$ec-diff-removed: #3A1D22;
+$ec-selected-text: #111116;
 
 App, Screen {
     background: $ec-bg;
-    color: $ec-grey;
+    color: $ec-white;
     transition: background 180ms out_cubic, color 180ms out_cubic;
 }
 
@@ -23,12 +30,12 @@ ModalScreen {
 }
 
 Static {
-    color: $ec-grey;
+    color: $ec-white;
 }
 
 Input {
-    background: $ec-bg;
-    color: $ec-yellow;
+    background: $ec-panel;
+    color: $ec-white;
     border: solid $ec-line;
     padding: 0 1;
     transition: background 160ms out_cubic, color 160ms out_cubic;
@@ -37,6 +44,15 @@ Input {
 Input:focus {
     border: solid $ec-yellow;
     text-style: bold;
+}
+
+Input > .input--placeholder {
+    color: $ec-placeholder;
+}
+
+Screen > .screen--selection, Input > .input--selection {
+    background: $ec-yellow;
+    color: $ec-selected-text;
 }
 
 /* SCREEN 1: HOME */
@@ -52,7 +68,7 @@ Input:focus {
 .logo {
     width: 100%;
     text-align: center;
-    color: $ec-yellow;
+    color: $ec-white;
     text-style: bold;
     margin-bottom: 1;
 }
@@ -74,21 +90,21 @@ Input:focus {
 .home-tagline {
     width: 100%;
     text-align: center;
-    color: $ec-white;
+    color: $ec-grey;
     margin-top: 1;
 }
 
 .home-help {
     width: 100%;
     text-align: center;
-    color: $ec-grey;
+    color: $ec-dim;
     margin-top: 1;
 }
 
 .home-build {
     width: 100%;
     text-align: center;
-    color: $ec-grey;
+    color: $ec-dim;
     margin-top: 1;
 }
 
@@ -119,7 +135,7 @@ Input:focus {
 }
 
 .palette-title {
-    color: $ec-yellow;
+    color: $ec-white;
     text-style: bold;
     padding: 0 1 1 1;
 }
@@ -168,7 +184,7 @@ Input:focus {
 }
 
 .detail-title {
-    color: $ec-yellow;
+    color: $ec-white;
     text-style: bold;
     padding: 0 0 1 0;
 }
@@ -187,18 +203,18 @@ Input:focus {
     width: 100%;
     height: 1;
     padding: 0 1;
-    color: $ec-grey;
+    color: $ec-white;
     transition: background 120ms out_cubic, color 120ms out_cubic;
 }
 
 .cmd-row:hover {
-    background: $ec-line;
+    background: $ec-hover;
     color: $ec-white;
 }
 
 .cmd-row.active {
     background: $ec-yellow;
-    color: $ec-bg;
+    color: $ec-selected-text;
     text-style: bold;
 }
 
@@ -211,24 +227,24 @@ Input:focus {
     height: 1;
     padding: 0 1;
     background: $ec-yellow;
-    color: $ec-bg;
+    color: $ec-selected-text;
     text-style: bold;
     transition: background 120ms out_cubic, color 120ms out_cubic;
 }
 
 .cmd-btn:hover {
-    background: $ec-amber;
-    color: $ec-bg;
+    background: $ec-accent-bright;
+    color: $ec-selected-text;
 }
 
 .cmd-btn.secondary {
     background: $ec-panel;
-    color: $ec-white;
+    color: $ec-grey;
 }
 
 .cmd-btn.secondary:hover {
-    background: $ec-yellow;
-    color: $ec-bg;
+    background: $ec-hover;
+    color: $ec-white;
 }
 
 .cmd-btn.hidden {
@@ -261,13 +277,14 @@ Input:focus {
     margin: 0 1 0 0;
     padding: 0 1;
     background: $ec-panel;
-    color: $ec-yellow;
+    color: $ec-grey;
     transition: background 120ms out_cubic, color 120ms out_cubic;
 }
 
 .quick-btn:hover {
-    background: $ec-yellow;
-    color: $ec-bg;
+    background: $ec-hover;
+    color: $ec-white;
+    border: solid $ec-yellow;
     text-style: bold;
 }
 
@@ -275,13 +292,13 @@ Input:focus {
     width: auto;
     height: 1;
     padding: 0 1;
-    color: $ec-grey;
+    color: $ec-dim;
     transition: background 120ms out_cubic, color 120ms out_cubic;
 }
 
 .footer-link:hover {
-    background: $ec-yellow;
-    color: $ec-bg;
+    background: $ec-hover;
+    color: $ec-white;
 }
 
 .info-scroll {
@@ -295,7 +312,7 @@ Input:focus {
 }
 
 .hint {
-    color: $ec-grey;
+    color: $ec-dim;
     padding: 0 1;
 }
 
@@ -384,7 +401,7 @@ Input:focus {
 }
 
 .session-tab.active .tab-name {
-    color: #0a0a0a;
+    color: $ec-selected-text;
     text-style: bold;
 }
 
@@ -397,13 +414,13 @@ Input:focus {
 }
 
 .session-tab.active .tab-close {
-    color: #0a0a0a;
+    color: $ec-selected-text;
     text-style: bold;
 }
 
 .tab-close:hover {
-    background: $ec-amber;
-    color: #0a0a0a;
+    background: $ec-accent-bright;
+    color: $ec-selected-text;
 }
 
 .tab-add {
@@ -417,7 +434,7 @@ Input:focus {
 
 .tab-add:hover {
     background: $ec-yellow;
-    color: #0a0a0a;
+    color: $ec-selected-text;
 }
 
 /* SCREEN 3: SESSION CHAT */
@@ -443,7 +460,7 @@ Input:focus {
 
 .thinking {
     height: 1;
-    color: $ec-yellow;
+    color: $ec-grey;
     padding: 0 2;
 }
 
@@ -476,7 +493,7 @@ Input:focus {
 }
 
 .side-dim {
-    color: $ec-grey;
+    color: $ec-dim;
     text-style: italic;
     padding: 0 0 0 0;
 }
@@ -552,7 +569,7 @@ Input:focus {
 }
 
 .status-hint {
-    color: $ec-grey;
+    color: $ec-dim;
     text-style: italic;
     margin: 0 0 1 0;
     padding: 0 1;
@@ -571,13 +588,13 @@ Input:focus {
 
 .footer-left {
     width: 1fr;
-    color: $ec-grey;
+    color: $ec-dim;
     padding: 0;
 }
 
 .footer-right {
     width: auto;
-    color: $ec-grey;
+    color: $ec-dim;
     padding: 0;
     text-align: right;
 }
@@ -1072,11 +1089,11 @@ Input:focus {
 /* TEXT SELECTION - app mode is chat/input only and follows the theme */
 Screen > .screen--selection {
     background: $ec-yellow;
-    color: $ec-bg;
+    color: $ec-selected-text;
 }
 Input > .input--selection {
     background: $ec-yellow;
-    color: $ec-bg;
+    color: $ec-selected-text;
 }
 .theme-vex-classic Screen > .screen--selection, .theme-vex-classic Input > .input--selection { background: #ffd400; color: #0a0a0a; }
 .theme-hacker Screen > .screen--selection, .theme-hacker Input > .input--selection { background: #00ff66; color: #050505; }
@@ -1104,20 +1121,20 @@ ModalScreen { align: center middle; background: black 65%; }
 .detail-column { width: 100%; height: 14; margin: 1 0 0 0; }
 .palette-detail { border: none; }
 
-.theme-vex Screen { background: #0e0e10; color: #e8e6e3; }
+.theme-vex Screen { background: #08080A; color: #F2F0EB; }
 .theme-vex ModalScreen { background: black 65%; }
-.theme-vex .palette, .theme-vex .slash-wrap { background: #18181a; }
-.theme-vex .palette-detail { background: #262628; }
-.theme-vex .sidebar { background: #18181a; }
-.theme-vex .footer, .theme-vex .footer Static { background: #0e0e10; color: #8b8992; }
-.theme-vex .palette-title, .theme-vex .detail-title, .theme-vex .side-title { color: #b4a1ff; }
-.theme-vex .cmd-row.active { background: #b4a1ff; color: #0e0e10; }
-.theme-vex .home-input { border: none; border-left: thick #b4a1ff; background: #18181a; color: #e8e6e3; padding: 1 2; height: 3; }
-.theme-vex .home-input:focus { border: none; border-left: thick #b4a1ff; }
-.theme-vex .input-row { background: #18181a; }
-.theme-vex .input-accent { background: #b4a1ff; }
-.theme-vex .quick-btn { background: #18181a; color: #e8e6e3; margin: 0 1; }
-.theme-vex .quick-btn:hover { background: #b4a1ff; color: #0e0e10; }
+.theme-vex .palette, .theme-vex .slash-wrap { background: #15151A; }
+.theme-vex .palette-detail { background: #1E1E26; }
+.theme-vex .sidebar { background: #15151A; }
+.theme-vex .footer, .theme-vex .footer Static { background: #08080A; color: #A7A3B3; }
+.theme-vex .palette-title, .theme-vex .detail-title, .theme-vex .side-title { color: #B7A6FF; }
+.theme-vex .cmd-row.active { background: #B7A6FF; color: #111116; }
+.theme-vex .home-input { border: none; border-left: thick #B7A6FF; background: #15151A; color: #F2F0EB; padding: 1 2; height: 3; }
+.theme-vex .home-input:focus { border: none; border-left: thick #B7A6FF; }
+.theme-vex .input-row { background: #15151A; }
+.theme-vex .input-accent { background: #B7A6FF; }
+.theme-vex .quick-btn { background: #15151A; color: #A7A3B3; margin: 0 1; }
+.theme-vex .quick-btn:hover { background: #B7A6FF; color: #08080A; }
 
 .theme-tokyo-night Screen { background: #1a1b26; color: #c0caf5; }
 .theme-tokyo-night ModalScreen { background: black 65%; }
@@ -1358,9 +1375,9 @@ ModalScreen { align: center middle; background: black 65%; }
 .theme-ember .input-accent { background: #ff6b35; }
 .theme-ember .quick-btn { background: #1d120e; color: #ffe8dd; margin: 0 1; }
 .theme-ember .quick-btn:hover { background: #ff6b35; color: #140804; }
-.theme-vex .palette Input { border: none; border-bottom: solid #b4a1ff; }
-.theme-vex .cmd-btn { background: #b4a1ff; color: #0e0e10; }
-.theme-vex .cmd-btn.secondary { background: transparent; color: #e8e6e3; }
+.theme-vex .palette Input { border: none; border-bottom: solid #B7A6FF; }
+.theme-vex .cmd-btn { background: #B7A6FF; color: #111116; }
+.theme-vex .cmd-btn.secondary { background: transparent; color: #F2F0EB; }
 .theme-tokyo-night .palette Input { border: none; border-bottom: solid #7aa2f7; }
 .theme-tokyo-night .cmd-btn { background: #7aa2f7; color: #1a1b26; }
 .theme-tokyo-night .cmd-btn.secondary { background: transparent; color: #c0caf5; }

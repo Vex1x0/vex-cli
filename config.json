@@ -23,7 +23,7 @@
   "max_rounds": 6,
   "stream": true,
   "agent": false,
-  "theme": "Vex Classic",
+  "theme": "Vex Graphite",
   "context_limit": 128000,
   "max_file_chars": 8000,
   "cloudflare_neurons_per_request": 100,

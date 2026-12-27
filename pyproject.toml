@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vex-cli"
-version = "1.3.2a1"
+version = "1.3.2a2"
 description = "VEX CLI - a Tokyo Night terminal AI coding assistant using OpenRouter"
 readme = "README.md"
 requires-python = ">=3.9"

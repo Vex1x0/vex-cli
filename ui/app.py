@@ -55,8 +55,10 @@ ANSI_RE = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]")
 # Vex Graphite is the default theme (the base stylesheet matches it).
 DEFAULT_THEME = "Vex Graphite"
 THEMES = [
-    {"name": "Vex Graphite", "css": "theme-vex", "bg": "#0e0e10",
-     "accent": "#b4a1ff", "text": "#e8e6e3", "grey": "#8b8992"},
+    {"name": "Vex Graphite", "css": "theme-vex", "bg": "#08080A",
+     "accent": "#B7A6FF", "text": "#F2F0EB", "grey": "#A7A3B3",
+     "dim": "#6F6C7D", "red": "#E5534B", "orange": "#E8A33D",
+     "green": "#57AB5A", "sel_text": "#111116", "panel": "#15151A"},
     {"name": "Tokyo Night", "css": "theme-tokyo-night", "bg": "#1a1b26",
      "accent": "#7aa2f7", "text": "#c0caf5", "grey": "#9aa5ce"},
     {"name": "Vex Classic", "css": "theme-vex-classic", "bg": "#0a0a0a",
@@ -127,6 +129,11 @@ class VexApp(App):
         self.theme_text = theme["text"]
         self.theme_grey = theme["grey"]
         self.theme_bg = theme["bg"]
+        self.theme_dim = theme.get("dim", "#6F6C7D")
+        self.theme_red = theme.get("red", "#E5534B")
+        self.theme_orange = theme.get("orange", "#E8A33D")
+        self.theme_green = theme.get("green", "#57AB5A")
+        self.theme_panel = theme.get("panel", "#15151A")
         self.mode = "normal"          # normal | thinking | fast
         self.agent = bool(self.config.get("agent", False))
         # A /model choice is a lock: it survives a restart and always wins.
@@ -1057,10 +1064,16 @@ class VexApp(App):
         self.theme_text = theme["text"]
         self.theme_grey = theme["grey"]
         self.theme_bg = theme["bg"]
+        self.theme_dim = theme.get("dim", "#6F6C7D")
+        self.theme_red = theme.get("red", "#E5534B")
+        self.theme_orange = theme.get("orange", "#E8A33D")
+        self.theme_green = theme.get("green", "#57AB5A")
+        self.theme_panel = theme.get("panel", "#15151A")
         for item in THEMES:
             self.set_class(item["css"] == theme["css"], item["css"])
-        command_palette.SELECTED = Style(color=theme["bg"],
-                                         bgcolor=theme["accent"], bold=True)
+        command_palette.SELECTED = Style(
+            color=theme.get("sel_text", theme["bg"]),
+            bgcolor=theme["accent"], bold=True)
         if save:
             self.state["config"]["theme"] = theme["name"]
             save_config(self.state["config"])

@@ -11,7 +11,7 @@ from textual.widgets import Input, Static
 
 from ui.guides import guide_for
 
-SELECTED = Style(color="#1a1b26", bgcolor="#7aa2f7", bold=True)
+SELECTED = Style(color="#111116", bgcolor="#B7A6FF", bold=True)
 
 # These entries stay in the palette when clicked: the label shows the new state.
 TOGGLE_KEYS = {"guardrail", "confirm_write", "auto_fix", "auto_switch",

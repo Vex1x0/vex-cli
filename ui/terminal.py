@@ -16,6 +16,9 @@ from contextlib import contextmanager
 from ui.colors import (
     AMBER,
     BG_DARK,
+    DIFF_ADDED_BG,
+    DIFF_REMOVED_BG,
+    ORANGE,
     BOLD,
     DARK,
     GREEN,
@@ -257,7 +260,7 @@ def ok(text):
 
 
 def warn(text):
-    _emit(paint("! ", BOLD + YELLOW) + paint(text, YELLOW))
+    _emit(paint("! ", BOLD + ORANGE) + paint(text, ORANGE))
 
 
 def error(text):
@@ -295,7 +298,7 @@ def action(text):
     kind = parts[0].upper() if parts else ""
     rest = parts[1] if len(parts) > 1 else ""
     _emit(paint("  " + kind, BOLD + YELLOW)
-          + paint((" " + rest) if rest else "", GREY))
+          + paint((" " + rest) if rest else "", WHITE))
 
 
 def status(brain, model):
@@ -436,9 +439,9 @@ def show_diff(old, new, name):
         if line.startswith("+++") or line.startswith("---"):
             _emit(paint(line, BOLD + YELLOW))
         elif line.startswith("+"):
-            _emit(paint(line, GREEN))
+            _emit(paint(line, DIFF_ADDED_BG + GREEN))
         elif line.startswith("-"):
-            _emit(paint(line, RED))
+            _emit(paint(line, DIFF_REMOVED_BG + RED))
         elif line.startswith("@@"):
             _emit(paint(line, AMBER))
         else:
